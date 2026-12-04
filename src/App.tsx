@@ -2,8 +2,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft, BookOpen, Check, ChevronRight, Languages,
-  LockKeyhole, Package, Sparkles, X
+  ArrowLeft,
+  BookOpen,
+  Check,
+  ChevronRight,
+  Eye,
+  KeyRound,
+  Languages,
+  LockKeyhole,
+  Package,
+  X
 } from 'lucide-react'
 import { initTelegram } from './lib/telegram'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
@@ -25,7 +33,6 @@ type Floor = {
   title: string
   summary: string
   quests: Quest[]
-  choices: any[]
 }
 
 type Option = {
@@ -59,6 +66,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'pen', ru: 'Обычная ручка', en: 'Ordinary pen' }
     ]
   },
+
   'talk-to-clerk': {
     titleRu: 'Разговор с администратором',
     titleEn: 'Talk to the clerk',
@@ -71,6 +79,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'dinner', ru: 'Что было на ужин?', en: 'What was served for dinner?' }
     ]
   },
+
   'find-elevator-page': {
     titleRu: 'Страницы у лифта',
     titleEn: 'Pages by the elevator',
@@ -83,6 +92,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'call', ru: '23:17 — Звонок из пустого номера', en: '11:17 PM — Call from an empty room' }
     ]
   },
+
   'examine-corridor': {
     titleRu: 'Номера коридора',
     titleEn: 'Corridor numbers',
@@ -95,6 +105,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: '1309', ru: '1309', en: '1309' }
     ]
   },
+
   'check-room-1208': {
     titleRu: 'Замок 1208',
     titleEn: 'Room 1208 lock',
@@ -103,6 +114,7 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
+
   'follow-the-whisper': {
     titleRu: 'Шёпот за стеной',
     titleEn: 'Whisper behind the wall',
@@ -114,6 +126,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'R', ru: '→ Направо', en: '→ Right' }
     ]
   },
+
   'find-hidden-plan': {
     titleRu: 'Скрытый план',
     titleEn: 'Hidden floor plan',
@@ -126,6 +139,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'metal', ru: 'Металлическая панель', en: 'Metal panel' }
     ]
   },
+
   'inspect-the-floor-plan': {
     titleRu: 'Несовпадение на плане',
     titleEn: 'Map discrepancy',
@@ -138,6 +152,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: '12', ru: '12', en: '12' }
     ]
   },
+
   'enter-room-1313': {
     titleRu: 'Дверь 1313',
     titleEn: 'Room 1313',
@@ -146,6 +161,7 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
+
   'read-tomorrows-entry': {
     titleRu: 'Завтрашняя запись',
     titleEn: 'Tomorrow’s entry',
@@ -158,6 +174,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'yesterday', ru: 'Вчера — Администратор закрыл смену.', en: 'Yesterday — The clerk ended his shift.' }
     ]
   },
+
   'find-the-original-guestbook': {
     titleRu: 'Первоначальный журнал',
     titleEn: 'The original guestbook',
@@ -175,59 +192,69 @@ const miniGames: Record<string, MiniGame> = {
 const words = {
   ru: {
     title: '13 этаж — не существует',
-    story: 'История',
-    journal: 'Дневник',
-    inventory: 'Инвентарь',
-    floors: 'Этажи',
+    loading: 'Отель просыпается…',
+    intro: 'Вы приходите в себя в старом отеле. Свет мерцает. На стойке лежит ключ без номера.',
     settings: 'Настройки',
     language: 'Язык',
     signIn: 'Войти через Google',
     signOut: 'Выйти',
-    loading: 'Загружаем игру…',
-    objective: 'Задания этажа',
-    locked: 'Закрыто',
-    open: 'Открыт',
     submit: 'Проверить ответ',
     success: 'Ответ принят. Улика сохранена.',
     wrong: 'Ответ не подошёл. Попробуйте ещё раз.',
-    answer: 'Ваш ответ',
-    back: 'Продолжить',
-    close: 'Закрыть задание',
-    intro: 'Вы приходите в себя в старом отеле. Свет мерцает. На стойке лежит ключ без номера.',
-    error: 'Не удалось выполнить действие. Проверьте соединение.',
+    answer: 'Введите ответ',
+    close: 'Вернуться',
+    checking: 'Проверяем…',
     empty: 'Пока здесь ничего нет.',
-    account: 'Аккаунт',
-    needLogin: 'Для сохранения прогресса войдите через Google.',
+    needLogin: 'Войдите через Google, чтобы сохранить прогресс.',
     selectThree: 'Выберите ровно три предмета.',
-    checking: 'Проверяем…'
+    story: 'Исследовать',
+    journal: 'Дневник',
+    inventory: 'Вещи',
+    floors: 'Этажи',
+    locked: 'Закрыто',
+    continue: 'Продолжить',
+    newGame: 'Начать игру',
+    investigate: 'Расследование',
+    chapter: 'Текущая глава',
+    evidence: 'Обнаружена улика',
+    selectOrder: 'Нажимайте в правильном порядке',
+    reset: 'Сбросить порядок',
+    mainMenu: 'В главное меню',
+    noMore: 'На этаже больше нечего искать.',
+    lookAround: 'Осмотритесь. Важные предметы отмечены слабым свечением.'
   },
   en: {
     title: 'The 13th Floor Does Not Exist',
-    story: 'Story',
-    journal: 'Journal',
-    inventory: 'Inventory',
-    floors: 'Floors',
+    loading: 'The hotel is waking…',
+    intro: 'You wake up in an old hotel. The lights flicker. An unnumbered key rests on the desk.',
     settings: 'Settings',
     language: 'Language',
     signIn: 'Sign in with Google',
     signOut: 'Sign out',
-    loading: 'Loading game…',
-    objective: 'Floor quests',
-    locked: 'Locked',
-    open: 'Open',
     submit: 'Check answer',
     success: 'Answer accepted. Clue saved.',
     wrong: 'Incorrect answer. Try again.',
-    answer: 'Your answer',
-    back: 'Continue',
-    close: 'Close quest',
-    intro: 'You wake up in an old hotel. The lights flicker. An unnumbered key rests on the desk.',
-    error: 'Action failed. Check your connection.',
+    answer: 'Enter answer',
+    close: 'Return',
+    checking: 'Checking…',
     empty: 'Nothing here yet.',
-    account: 'Account',
     needLogin: 'Sign in with Google to save your progress.',
     selectThree: 'Select exactly three objects.',
-    checking: 'Checking…'
+    story: 'Explore',
+    journal: 'Journal',
+    inventory: 'Items',
+    floors: 'Floors',
+    locked: 'Locked',
+    continue: 'Continue',
+    newGame: 'New game',
+    investigate: 'Investigation',
+    chapter: 'Current chapter',
+    evidence: 'Clue discovered',
+    selectOrder: 'Tap in the correct order',
+    reset: 'Reset order',
+    mainMenu: 'Main menu',
+    noMore: 'Nothing more to find on this floor.',
+    lookAround: 'Look around. Important objects carry a faint glow.'
   }
 }
 
@@ -235,6 +262,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() =>
     (localStorage.getItem('thirteen-language') as Lang) || 'ru'
   )
+
   const [tab, setTab] = useState<Tab>('story')
   const [floors, setFloors] = useState<Floor[]>([])
   const [currentFloor, setCurrentFloor] = useState(1)
@@ -250,6 +278,8 @@ export default function App() {
   const [result, setResult] = useState<'success' | 'wrong' | null>(null)
   const [resultMessage, setResultMessage] = useState('')
   const [settings, setSettings] = useState(false)
+  const [gameStarted, setGameStarted] = useState(false)
+  const [notice, setNotice] = useState('')
 
   const t = words[lang]
   const telegram = useMemo(() => window.Telegram?.WebApp, [])
@@ -265,7 +295,7 @@ export default function App() {
   const loadGame = useCallback(async () => {
     if (!supabase) {
       setLoading(false)
-      setMessage(t.error)
+      setMessage('Supabase is not configured')
       return
     }
 
@@ -277,8 +307,7 @@ export default function App() {
         .select(`
           id, slug, sort_order,
           floor_translations!inner(language,title,summary),
-          quests(id,slug,sort_order,is_required,quest_translations!inner(language,title,description)),
-          story_choices(slug,next_node_slug)
+          quests(id,slug,sort_order,is_required,quest_translations!inner(language,title,description))
         `)
         .eq('is_published', true)
         .eq('floor_translations.language', lang)
@@ -288,7 +317,7 @@ export default function App() {
 
     if (error) {
       console.error(error)
-      setMessage(error.message || t.error)
+      setMessage(error.message)
       setLoading(false)
       return
     }
@@ -317,8 +346,7 @@ export default function App() {
         slug: floor.slug,
         title: translation?.title ?? `Floor ${floor.id}`,
         summary: translation?.summary ?? '',
-        quests,
-        choices: floor.story_choices ?? []
+        quests
       }
     }).sort((a, b) => a.id - b.id)
 
@@ -337,8 +365,7 @@ export default function App() {
       )
 
       if (progressError || data?.error) {
-        console.error(progressError ?? data?.error)
-        setMessage(data?.error || progressError?.message || t.error)
+        setMessage(data?.error || progressError?.message || t.wrong)
       } else {
         setCurrentFloor(Number(data?.progress?.current_floor ?? 1))
 
@@ -348,6 +375,7 @@ export default function App() {
             const relation = Array.isArray(item.quests)
               ? item.quests[0]
               : item.quests
+
             return relation?.slug ?? null
           })
           .filter(Boolean)
@@ -360,7 +388,7 @@ export default function App() {
     }
 
     setLoading(false)
-  }, [lang, t.error])
+  }, [lang, t.wrong])
 
   useEffect(() => {
     if (!supabase) {
@@ -379,14 +407,15 @@ export default function App() {
   }, [loadGame])
 
   const activeFloor = floors.find(floor => floor.id === currentFloor) ?? floors[0]
+  const floorQuests = activeFloor?.quests ?? []
 
-  const doneCount = activeFloor?.quests.filter(quest =>
+  const doneCount = floorQuests.filter(quest =>
     completed.includes(quest.slug)
-  ).length ?? 0
+  ).length
 
   const login = async () => {
     if (!supabase) {
-      setMessage(t.error)
+      setMessage('Supabase is not configured')
       return
     }
 
@@ -401,7 +430,7 @@ export default function App() {
       options: { redirectTo: window.location.origin }
     })
 
-    if (error) setMessage(error.message || t.error)
+    if (error) setMessage(error.message)
   }
 
   const openQuest = (quest: Quest) => {
@@ -422,6 +451,26 @@ export default function App() {
     setResultMessage('')
   }
 
+  const openBySlug = (slug: string) => {
+    const quest = floorQuests.find(quest => quest.slug === slug)
+
+    if (!quest) {
+      setNotice(lang === 'ru'
+        ? 'Эта часть этажа пока недоступна.'
+        : 'This part of the floor is not available yet.')
+      return
+    }
+
+    if (completed.includes(slug)) {
+      setNotice(lang === 'ru'
+        ? 'Эта улика уже записана.'
+        : 'This clue is already recorded.')
+      return
+    }
+
+    openQuest(quest)
+  }
+
   const toggleOption = (id: string, game: MiniGame) => {
     setResult(null)
     setResultMessage('')
@@ -438,20 +487,10 @@ export default function App() {
   }
 
   const submitAnswer = async () => {
-    if (!activeQuest || !activeFloor) return
-
-    if (!supabase) {
-      setResult('wrong')
-      setResultMessage(t.error)
-      return
-    }
+    if (!activeQuest || !activeFloor || !supabase) return
 
     const game = miniGames[activeQuest.slug]
-    if (!game) {
-      setResult('wrong')
-      setResultMessage(t.error)
-      return
-    }
+    if (!game) return
 
     if (game.answerType === 'multi' && selected.length !== 3) {
       setResult('wrong')
@@ -459,10 +498,12 @@ export default function App() {
       return
     }
 
-    // Canonical answer order for the reception puzzle.
-    // The server expects: key|ledger|photo
+    // Сервер ожидает для первой мини-игры именно этот порядок:
+    // key|ledger|photo
     const submitted = activeQuest.slug === 'inspect-reception'
-      ? ['key', 'ledger', 'photo'].filter(id => selected.includes(id)).join('|')
+      ? ['key', 'ledger', 'photo']
+          .filter(id => selected.includes(id))
+          .join('|')
       : game.answerType === 'multi'
         ? [...selected].sort().join('|')
         : game.answerType === 'order'
@@ -478,15 +519,14 @@ export default function App() {
     setResultMessage('')
 
     try {
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession()
 
       if (sessionError) throw new Error(sessionError.message)
 
       const token = sessionData.session?.access_token
 
-      if (!token) {
-        throw new Error(t.needLogin)
-      }
+      if (!token) throw new Error(t.needLogin)
 
       const { data, error } = await supabase.functions.invoke('game-progress', {
         body: {
@@ -499,7 +539,7 @@ export default function App() {
       })
 
       if (error || data?.error) {
-        throw new Error(data?.error || error?.message || t.error)
+        throw new Error(data?.error || error?.message || t.wrong)
       }
 
       setResult('success')
@@ -509,6 +549,7 @@ export default function App() {
         const next = old.includes(activeQuest.slug)
           ? old
           : [...old, activeQuest.slug]
+
         localStorage.setItem('thirteen-completed', JSON.stringify(next))
         return next
       })
@@ -522,7 +563,7 @@ export default function App() {
       console.error('Minigame submission failed:', error)
       setResult('wrong')
       setResultMessage(
-        error instanceof Error ? error.message : t.error
+        error instanceof Error ? error.message : t.wrong
       )
     } finally {
       setBusy(false)
@@ -533,7 +574,7 @@ export default function App() {
     if (!activeQuest) return null
 
     const game = miniGames[activeQuest.slug]
-    if (!game) return <p>{t.error}</p>
+    if (!game) return <p>{t.wrong}</p>
 
     const options = game.options ?? []
     const active = game.answerType === 'order' ? sequence : selected
@@ -562,11 +603,7 @@ export default function App() {
         )}
 
         {game.answerType === 'order' && (
-          <p className="section-label">
-            {lang === 'ru'
-              ? 'Нажимайте в правильном порядке'
-              : 'Tap in the correct order'}
-          </p>
+          <p className="section-label">{t.selectOrder}</p>
         )}
 
         <div className="mini-options">
@@ -602,12 +639,15 @@ export default function App() {
         )}
 
         {game.answerType === 'order' && sequence.length > 0 && (
-          <button className="secondary-action" onClick={() => {
-            setSequence([])
-            setResult(null)
-            setResultMessage('')
-          }}>
-            {lang === 'ru' ? 'Сбросить порядок' : 'Reset order'}
+          <button
+            className="secondary-action"
+            onClick={() => {
+              setSequence([])
+              setResult(null)
+              setResultMessage('')
+            }}
+          >
+            {t.reset}
           </button>
         )}
 
@@ -636,7 +676,7 @@ export default function App() {
           </button>
         ) : (
           <button className="primary" onClick={closeQuest}>
-            {t.back}
+            {t.continue}
             <ChevronRight size={17} />
           </button>
         )}
@@ -651,251 +691,469 @@ export default function App() {
 
   if (loading) {
     return (
-      <main className="shell">
-        <div className="loading-screen">
-          <span className="brand-mark">13</span>
-          <p>{t.loading}</p>
-        </div>
+      <main className="loading-screen">
+        <div className="loading-sigil">13</div>
+        <p>{t.loading}</p>
       </main>
     )
   }
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <button className="brand" onClick={() => {
-          setTab('story')
-          setSettings(false)
-        }}>
-          <span className="brand-mark">13</span>
-          <span>
-            <b>NO SUCH FLOOR</b>
-            <small>AN INTERACTIVE MYSTERY</small>
-          </span>
-        </button>
+    <main className="game-shell">
 
-        <div className="header-actions">
-          <button className="lang" onClick={() => setSettings(!settings)}>
-            <Languages size={15} />
-            {lang.toUpperCase()}
-          </button>
-
-          <button className="lang" onClick={() => void login()}>
-            {user ? t.signOut : t.signIn}
-          </button>
-        </div>
-      </header>
-
-      {settings && (
-        <section className="settings-panel">
-          <b>{t.settings}</b>
-          <span>{t.language}</span>
-          <div>
-            <button
-              className={lang === 'ru' ? 'selected' : ''}
-              onClick={() => setLang('ru')}
-            >
-              Русский
-            </button>
-            <button
-              className={lang === 'en' ? 'selected' : ''}
-              onClick={() => setLang('en')}
-            >
-              English
-            </button>
-          </div>
-          <small>{t.account}: {user?.email ?? 'Guest'}</small>
-        </section>
-      )}
-
-      {message && (
-        <div className="note">
-          <span className="note-icon">!</span>
-          <p>{message}</p>
-        </div>
-      )}
-
-      <section className="hero">
-        <div className="hero-image">
-          <div className="vignette" />
-          <span className="location">
-            FLOOR {String(currentFloor).padStart(2, '0')} · 23:17
-          </span>
-          <div className="hero-title">
-            <span>THE HOTEL · {String(currentFloor).padStart(2, '0')}</span>
-            <h1>{activeFloor?.title ?? t.title}</h1>
-            <p>{activeFloor?.summary || t.intro}</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-head" style={{ marginTop: 20 }}>
-        <div>
-          <small>{lang === 'ru' ? 'ТЕКУЩЕЕ ДЕЛО' : 'CURRENT CASE'}</small>
-          <h2>{lang === 'ru' ? 'Расследование' : 'Investigation'}</h2>
-        </div>
-        <b className="count">
-          {doneCount}/{activeFloor?.quests.length ?? 0}
-        </b>
-      </section>
-
-      <div className="progress">
-        <i style={{
-          width: `${activeFloor?.quests.length
-            ? doneCount / activeFloor.quests.length * 100
-            : 0}%`
-        }} />
-      </div>
-
-      <nav className="tabs">
-        {(['story', 'journal', 'inventory', 'floors'] as Tab[]).map((id, i) => (
-          <button
-            key={id}
-            className={tab === id ? 'tab active' : 'tab'}
-            onClick={() => setTab(id)}
-          >
-            {[
-              <Sparkles size={15} />,
-              <BookOpen size={15} />,
-              <Package size={15} />,
-              <LockKeyhole size={15} />
-            ][i]}
-            <span>{[t.story, t.journal, t.inventory, t.floors][i]}</span>
-          </button>
-        ))}
-      </nav>
-
-      <AnimatePresence mode="wait">
+      {!gameStarted ? (
         <motion.section
-          key={tab}
-          className="content"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -5 }}
-          transition={{ duration: 0.18 }}
+          className="title-screen"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
         >
-          {tab === 'story' && (
-            <>
-              <div className="eyebrow">
-                CHAPTER {String(currentFloor).padStart(2, '0')}
-                <span> • </span>
-                {activeFloor?.title?.toUpperCase()}
-              </div>
+          <div className="title-grain" />
 
-              <p className="intro">
-                {currentFloor === 1 ? t.intro : activeFloor?.summary}
-              </p>
+          <div className="title-topline">
+            <span>AN INTERACTIVE NIGHTMARE</span>
+            <span>EST. 1927</span>
+          </div>
 
-              <div className="divider" />
+          <div className="title-emblem">
+            <span>13</span>
+            <i />
+          </div>
 
-              <div className="section-head">
-                <div>
-                  <small>{t.objective.toUpperCase()}</small>
-                  <h2>{activeFloor?.title}</h2>
-                </div>
-                <b className="count">
-                  {doneCount}/{activeFloor?.quests.length ?? 0}
-                </b>
-              </div>
+          <div className="title-copy">
+            <p className="title-kicker">
+              {lang === 'ru'
+                ? 'НЕ ВСЁ, ЧТО ИСЧЕЗЛО, ЗАБЫТО'
+                : 'NOT EVERYTHING LOST IS FORGOTTEN'}
+            </p>
 
-              <div className="tasks">
-                {(activeFloor?.quests ?? []).map((quest, index) => {
-                  const isDone = completed.includes(quest.slug)
+            <h1>
+              {lang === 'ru'
+                ? <>13 этаж<br /><em>не существует</em></>
+                : <>THE 13TH FLOOR<br /><em>DOES NOT EXIST</em></>}
+            </h1>
 
-                  return (
-                    <button
-                      key={quest.slug}
-                      className={`task ${isDone ? 'completed' : ''}`}
-                      onClick={() => !isDone && openQuest(quest)}
-                      disabled={isDone}
-                    >
-                      <span className="check">
-                        {isDone
-                          ? <Check size={15} />
-                          : String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span>
-                        <b>{quest.title}</b>
-                        <small className="task-description">
-                          {quest.description}
-                        </small>
-                      </span>
-                      {isDone
-                        ? <Check size={16} />
-                        : <ChevronRight size={16} />}
-                    </button>
-                  )
-                })}
-              </div>
-            </>
-          )}
+            <p className="title-sub">
+              {lang === 'ru'
+                ? 'Некоторые двери лучше не открывать.'
+                : 'Some doors are better left unopened.'}
+            </p>
+          </div>
 
-          {tab === 'journal' && (
-            <>
-              <div className="eyebrow">PERSONAL NOTES</div>
-              <h2>{t.journal}</h2>
-              {completed.length === 0
-                ? <p className="intro">{t.empty}</p>
-                : completed.map(id => (
-                    <div className="item-card" key={id}>
-                      <BookOpen size={18} />
-                      <span>{id.replaceAll('-', ' ')}</span>
-                      <Check size={15} />
-                    </div>
-                  ))}
-            </>
-          )}
+          <div className="title-actions">
+            <button
+              className="game-primary"
+              onClick={() => {
+                setGameStarted(true)
+                setTab('story')
+                setSettings(false)
+              }}
+            >
+              <span>{t.continue}</span>
+              <ChevronRight size={18} />
+            </button>
 
-          {tab === 'inventory' && (
-            <>
-              <div className="eyebrow">ITEMS FOUND</div>
-              <h2>{t.inventory}</h2>
-              <p className="intro">{t.empty}</p>
-            </>
-          )}
+            <button
+              className="game-secondary"
+              onClick={() => {
+                setGameStarted(true)
+                setTab('story')
+              }}
+            >
+              {t.newGame}
+            </button>
 
-          {tab === 'floors' && (
-            <>
-              <div className="eyebrow">THE BUILDING</div>
-              <h2>{t.floors}</h2>
-              <div className="floor-list">
-                {Array.from({ length: 13 }, (_, index) => {
-                  const id = index + 1
-                  const floor = floors.find(item => item.id === id)
-                  const unlocked = id <= currentFloor
+            <button
+              className="title-settings"
+              onClick={() => setSettings(true)}
+            >
+              <Languages size={15} />
+              {t.settings}
+            </button>
+          </div>
 
-                  return (
-                    <button
-                      key={id}
-                      className={`floor-row ${id === currentFloor ? 'current' : ''}`}
-                      disabled={!unlocked}
-                      onClick={() => {
-                        if (unlocked) {
-                          setCurrentFloor(id)
-                          setTab('story')
-                        }
-                      }}
-                    >
-                      <b>{String(id).padStart(2, '0')}</b>
-                      <span>{floor?.title ?? t.locked}</span>
-                      {unlocked
-                        ? <span className="open-tag">{t.open}</span>
-                        : <LockKeyhole size={15} />}
-                    </button>
-                  )
-                })}
-              </div>
-            </>
-          )}
+          <div className="title-bottom">
+            <span>NO SUCH FLOOR</span>
+            <span>V 1.0.13</span>
+          </div>
         </motion.section>
-      </AnimatePresence>
+      ) : (
+        <>
+          <header className="game-topbar">
+            <button
+              className="game-mark"
+              onClick={() => setGameStarted(false)}
+            >
+              13
+            </button>
 
-      <footer>
-        <span className="status-dot" />
-        {isSupabaseConfigured ? 'SUPABASE · CLOUD SAVE' : 'LOCAL PREVIEW'}
-        <span> · </span>
-        {telegram ? 'TELEGRAM WEB APP' : 'WEB GAME'}
-      </footer>
+            <div className="game-location">
+              <span>
+                {lang === 'ru'
+                  ? 'СТАРЫЙ ОТЕЛЬ «АВРОРА»'
+                  : 'THE OLD AURORA HOTEL'}
+              </span>
+              <b>
+                {(lang === 'ru' ? 'ЭТАЖ ' : 'FLOOR ') +
+                  String(currentFloor).padStart(2, '0')}
+              </b>
+            </div>
+
+            <button
+              className="round-control"
+              onClick={() => setSettings(true)}
+            >
+              <Languages size={17} />
+            </button>
+          </header>
+
+          <section className={`world-scene floor-scene floor-${currentFloor}`}>
+            <div className="scene-image" />
+            <div className="scene-atmosphere" />
+
+            <div className="scene-topline">
+              <span><i className="live-dot" />23:17 · {lang === 'ru' ? 'НОЧЬ' : 'NIGHT'}</span>
+              <span>RECORD 01</span>
+            </div>
+
+            {currentFloor === 1 && (
+              <div className="scene-hotspots">
+                <button className="hotspot desk-hotspot" onClick={() => openBySlug('inspect-reception')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'СТОЙКА' : 'RECEPTION'}</span>
+                </button>
+
+                <button className="hotspot clerk-hotspot" onClick={() => openBySlug('talk-to-clerk')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'АДМИНИСТРАТОР' : 'THE CLERK'}</span>
+                </button>
+
+                <button className="hotspot lift-hotspot" onClick={() => openBySlug('find-elevator-page')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЛИФТ' : 'ELEVATOR'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 2 && (
+              <div className="scene-hotspots">
+                <button className="hotspot corridor-hotspot" onClick={() => openBySlug('examine-corridor')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'НОМЕРА' : 'ROOM NUMBERS'}</span>
+                </button>
+
+                <button className="hotspot room-hotspot" onClick={() => openBySlug('check-room-1208')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">1208</span>
+                </button>
+
+                <button className="hotspot whisper-hotspot" onClick={() => openBySlug('follow-the-whisper')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ШЁПОТ' : 'WHISPER'}</span>
+                </button>
+
+                <button className="hotspot wall-hotspot" onClick={() => openBySlug('find-hidden-plan')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА' : 'WALL'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 3 && (
+              <div className="scene-hotspots">
+                <button className="hotspot map-hotspot" onClick={() => openBySlug('inspect-the-floor-plan')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ПЛАН ЭТАЖА' : 'FLOOR PLAN'}</span>
+                </button>
+
+                <button className="hotspot room1313-hotspot" onClick={() => openBySlug('enter-room-1313')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">1313</span>
+                </button>
+
+                <button className="hotspot diary-hotspot" onClick={() => openBySlug('read-tomorrows-entry')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ДНЕВНИК' : 'DIARY'}</span>
+                </button>
+
+                <button className="hotspot book-hotspot" onClick={() => openBySlug('find-the-original-guestbook')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'СТАРЫЙ ЖУРНАЛ' : 'GUESTBOOK'}</span>
+                </button>
+              </div>
+            )}
+
+            <div className="scene-caption">
+              <div className="scene-chapter">{t.chapter}</div>
+              <h1>{activeFloor?.title ?? t.title}</h1>
+              <p>{activeFloor?.summary || t.intro}</p>
+            </div>
+
+            <div className="scene-edge" />
+          </section>
+
+          <section className="game-status">
+            <div className="status-copy">
+              <span>{t.investigate}</span>
+              <b>
+                {doneCount}
+                <small> / {floorQuests.length}</small>
+              </b>
+            </div>
+
+            <div className="game-progress">
+              <i
+                style={{
+                  width: (floorQuests.length
+                    ? doneCount / floorQuests.length * 100
+                    : 0) + '%'
+                }}
+              />
+            </div>
+
+            <p>
+              {doneCount === floorQuests.length
+                ? t.noMore
+                : t.lookAround}
+            </p>
+          </section>
+
+          {notice && (
+            <button className="scene-notice" onClick={() => setNotice('')}>
+              {notice}
+              <X size={14} />
+            </button>
+          )}
+
+          {message && (
+            <button
+              className="scene-notice error-notice"
+              onClick={() => setMessage('')}
+            >
+              {message}
+              <X size={14} />
+            </button>
+          )}
+
+          <nav className="game-nav">
+            <button
+              className={tab === 'story' ? 'active' : ''}
+              onClick={() => setTab('story')}
+            >
+              <Eye size={18} />
+              <span>{t.story}</span>
+            </button>
+
+            <button
+              className={tab === 'journal' ? 'active' : ''}
+              onClick={() => setTab('journal')}
+            >
+              <BookOpen size={18} />
+              <span>{t.journal}</span>
+            </button>
+
+            <button
+              className={tab === 'inventory' ? 'active' : ''}
+              onClick={() => setTab('inventory')}
+            >
+              <Package size={18} />
+              <span>{t.inventory}</span>
+            </button>
+
+            <button
+              className={tab === 'floors' ? 'active' : ''}
+              onClick={() => setTab('floors')}
+            >
+              <LockKeyhole size={18} />
+              <span>{t.floors}</span>
+            </button>
+          </nav>
+
+          <AnimatePresence>
+            {tab !== 'story' && (
+              <motion.div
+                className="game-overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setTab('story')}
+              >
+                <motion.section
+                  className="game-panel"
+                  initial={{ y: 35, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 25, opacity: 0 }}
+                  onClick={event => event.stopPropagation()}
+                >
+                  <div className="panel-heading">
+                    <span>
+                      {tab === 'journal'
+                        ? 'PERSONAL NOTES'
+                        : tab === 'inventory'
+                          ? 'COLLECTED ITEMS'
+                          : 'THE BUILDING'}
+                    </span>
+
+                    <button
+                      className="round-control"
+                      onClick={() => setTab('story')}
+                    >
+                      <X size={17} />
+                    </button>
+                  </div>
+
+                  {tab === 'journal' && (
+                    <>
+                      <h2>{t.journal}</h2>
+
+                      {completed.length === 0 ? (
+                        <p className="panel-empty">{t.empty}</p>
+                      ) : (
+                        completed.map(id => (
+                          <div className="evidence-row" key={id}>
+                            <BookOpen size={17} />
+                            <span>
+                              {floors
+                                .flatMap(floor => floor.quests)
+                                .find(quest => quest.slug === id)?.title ?? id}
+                            </span>
+                            <Check size={16} />
+                          </div>
+                        ))
+                      )}
+                    </>
+                  )}
+
+                  {tab === 'inventory' && (
+                    <>
+                      <h2>{t.inventory}</h2>
+
+                      {completed.length === 0 ? (
+                        <p className="panel-empty">{t.empty}</p>
+                      ) : (
+                        completed.map((id, index) => (
+                          <div className="evidence-row" key={id}>
+                            <KeyRound size={17} />
+                            <span>
+                              {(lang === 'ru' ? 'Улика ' : 'Evidence ') +
+                                String(index + 1).padStart(2, '0')}
+                            </span>
+                            <Check size={16} />
+                          </div>
+                        ))
+                      )}
+                    </>
+                  )}
+
+                  {tab === 'floors' && (
+                    <>
+                      <h2>{lang === 'ru' ? 'Лифтовая панель' : 'Elevator panel'}</h2>
+
+                      <p className="panel-empty">
+                        {lang === 'ru'
+                          ? 'Некоторые кнопки не должны гореть.'
+                          : 'Some buttons should not be lit.'}
+                      </p>
+
+                      <div className="elevator-grid">
+                        {Array.from({ length: 13 }, (_, index) => {
+                          const floorNumber = index + 1
+                          const unlocked = floorNumber <= currentFloor
+
+                          return (
+                            <button
+                              key={floorNumber}
+                              disabled={!unlocked}
+                              className={floorNumber === currentFloor ? 'current-floor' : ''}
+                              onClick={() => {
+                                setCurrentFloor(floorNumber)
+                                setTab('story')
+                              }}
+                            >
+                              {String(floorNumber).padStart(2, '0')}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </>
+                  )}
+                </motion.section>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </>
+      )}
+
+      <AnimatePresence>
+        {settings && (
+          <motion.div
+            className="game-overlay settings-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSettings(false)}
+          >
+            <motion.section
+              className="game-panel settings-game-panel"
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 20, opacity: 0 }}
+              onClick={event => event.stopPropagation()}
+            >
+              <div className="panel-heading">
+                <span>{t.settings.toUpperCase()}</span>
+                <button
+                  className="round-control"
+                  onClick={() => setSettings(false)}
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <h2>{t.settings}</h2>
+
+              <p className="setting-label">{t.language.toUpperCase()}</p>
+
+              <div className="language-switch">
+                <button
+                  className={lang === 'ru' ? 'selected' : ''}
+                  onClick={() => setLang('ru')}
+                >
+                  РУССКИЙ
+                </button>
+
+                <button
+                  className={lang === 'en' ? 'selected' : ''}
+                  onClick={() => setLang('en')}
+                >
+                  ENGLISH
+                </button>
+              </div>
+
+              <div className="account-line">
+                <span>ACCOUNT</span>
+                <small>{user?.email ?? 'Guest'}</small>
+              </div>
+
+              <button
+                className="game-primary account-button"
+                onClick={() => void login()}
+              >
+                {user ? t.signOut : t.signIn}
+              </button>
+
+              <button
+                className="game-secondary"
+                onClick={() => {
+                  setSettings(false)
+                  setGameStarted(false)
+                }}
+              >
+                {t.mainMenu}
+              </button>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {activeQuest && (
@@ -907,19 +1165,16 @@ export default function App() {
           >
             <motion.section
               className="minigame-panel"
-              initial={{ y: 24, opacity: 0 }}
+              initial={{ y: 35, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 18, opacity: 0 }}
+              exit={{ y: 25, opacity: 0 }}
             >
               <div className="minigame-top">
                 <span className="eyebrow">
-                  CASE FILE · {String(currentFloor).padStart(2, '0')}
+                  {t.evidence} · {String(currentFloor).padStart(2, '0')}
                 </span>
-                <button
-                  className="icon-button"
-                  onClick={closeQuest}
-                  aria-label="Close"
-                >
+
+                <button className="icon-button" onClick={closeQuest}>
                   <X size={18} />
                 </button>
               </div>
@@ -932,6 +1187,13 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <div className="game-footnote">
+        <span className="status-dot" />
+        {isSupabaseConfigured ? 'CLOUD SAVE' : 'LOCAL PREVIEW'}
+        {' · '}
+        {telegram ? 'TELEGRAM' : 'WEB'}
+      </div>
     </main>
   )
 }
