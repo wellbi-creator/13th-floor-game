@@ -186,7 +186,55 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'lamp', ru: 'Настольная лампа', en: 'Desk lamp' },
       { id: 'clock', ru: 'Остановившиеся часы', en: 'Stopped clock' }
     ]
-  }
+  },
+  'stair-wet-tracks': {
+    titleRu: 'Следы на площадке',
+    titleEn: 'Footprints on the Landing',
+    promptRu: 'Ступени совершенно сухие, но мокрые следы начинаются у стены. Откуда поступает вода?',
+    promptEn: 'The steps are completely dry, but wet footprints begin by the wall. Where is the water coming from?',
+    answerType: 'single',
+    options: [
+      { id: 'drain', ru: 'Из сливного отверстия под перилами', en: 'A drain beneath the handrail' },
+      { id: 'ceiling', ru: 'С потолка над площадкой', en: 'The ceiling above the landing' },
+      { id: 'boots', ru: 'С подошв ваших ботинок', en: 'Your own boots' }
+    ]
+  },
+
+  'inspect-fire-plan': {
+    titleRu: 'Пожарная схема',
+    titleEn: 'The Fire Escape Plan',
+    promptRu: 'На схеме отмечены лифт и главная лестница. Но перед вами есть ещё один проход. Какой именно?',
+    promptEn: 'The plan marks the elevator and the main stairs. But there is another passage in front of you. Which one is missing?',
+    answerType: 'single',
+    options: [
+      { id: 'laundry', ru: 'Прачечная', en: 'Laundry room' },
+      { id: 'service-stairs', ru: 'Служебная лестница за стеновой панелью', en: 'Service stairs behind the wall panel' },
+      { id: 'elevator', ru: 'Грузовой лифт', en: 'Freight elevator' }
+    ]
+  },
+
+  'follow-stair-echo': {
+    titleRu: 'Шаги этажом ниже',
+    titleEn: 'Footsteps Below',
+    promptRu: 'Из темноты доносятся три сигнала: сверху, слева, справа. Повторите их в том же порядке.',
+    promptEn: 'Three signals echo from the dark: above, left, right. Repeat them in the same order.',
+    answerType: 'order',
+    options: [
+      { id: 'UP', ru: '↑ Сверху', en: '↑ Above' },
+      { id: 'LEFT', ru: '← Слева', en: '← Left' },
+      { id: 'RIGHT', ru: '→ Справа', en: '→ Right' }
+    ]
+  },
+
+  'open-unmarked-door': {
+    titleRu: 'Дверь без номера',
+    titleEn: 'The Unnumbered Door',
+    promptRu: 'Введите код: сначала номер этажа, затем число, которое отель пытается скрыть.',
+    promptEn: 'Enter the code: first the floor number, then the number the hotel is trying to hide.',
+    answerType: 'text',
+    maxLength: 4
+  },
+
 }
 
 const words = {
