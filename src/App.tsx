@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -213,7 +214,6 @@ const miniGames: Record<string, MiniGame> = {
     maxLength: 4
   },
 
-  // ЭТАЖ 5 — АРХИВ ЗАБЫТЫХ ГОСТЕЙ
   'inspect-guest-ledger': {
     titleRu: 'Журнал регистрации',
     titleEn: 'Guest Registry',
@@ -259,7 +259,6 @@ const miniGames: Record<string, MiniGame> = {
     maxLength: 4
   },
 
-  // ЭТАЖ 6 — ЭТАЖ, КОТОРОГО НЕ БЫЛО ВЧЕРА
   'inspect-shifting-numbers': {
     titleRu: 'Номера, которые движутся',
     titleEn: 'Shifting Numbers',
@@ -301,7 +300,6 @@ const miniGames: Record<string, MiniGame> = {
     maxLength: 4
   },
 
-  // ЭТАЖ 7 — ПАЛАТА НАБЛЮДЕНИЯ
   'inspect-observation-monitors': {
     titleRu: 'Экраны наблюдения',
     titleEn: 'Observation Monitors',
@@ -347,7 +345,6 @@ const miniGames: Record<string, MiniGame> = {
     maxLength: 4
   },
 
-  // ЭТАЖ 8 — СЛУЖЕБНЫЙ ЭТАЖ
   'inspect-staff-roster': {
     titleRu: 'Табель сотрудников',
     titleEn: 'Staff Roster',
@@ -393,7 +390,6 @@ const miniGames: Record<string, MiniGame> = {
     maxLength: 4
   },
 
-  // ЭТАЖ 9 — ГОЛОСА ЗА СТЕНОЙ
   'identify-erased-guest': {
     titleRu: 'Стертый постоялец',
     titleEn: 'The Erased Guest',
@@ -433,6 +429,48 @@ const miniGames: Record<string, MiniGame> = {
     promptEn: 'A voice behind the wall says: "I was appointed to guard the floor that does not exist." Enter that floor number.',
     answerType: 'text',
     maxLength: 2
+  },
+
+  // ЭТАЖ 10 — КОМНАТА БЕЗ ОКОН
+  'inspect-windowless-room': {
+    titleRu: 'Комната без окон',
+    titleEn: 'The Windowless Room',
+    promptRu: 'В комнате нет ни одного окна, но на полу лежит лунный свет. На стене виден запечатанный проём. Что скрывает его?',
+    promptEn: 'There are no windows, yet moonlight lies across the floor. A sealed opening is visible on the wall. What is behind it?',
+    answerType: 'single',
+    options: [
+      { id: 'SEALED', ru: 'Запечатанный проход', en: 'A sealed passage' },
+      { id: 'MIRROR', ru: 'Старое зеркало', en: 'An old mirror' },
+      { id: 'PAINTING', ru: 'Картина с видом на улицу', en: 'A painting of the street' }
+    ]
+  },
+  'reconstruct-light-signal': {
+    titleRu: 'Сигнал света',
+    titleEn: 'The Light Signal',
+    promptRu: 'Лампа мигает три раза. В журнале на корпусе написано: сначала темнота, затем вспышка, после неё появляется тень. Восстановите последовательность.',
+    promptEn: 'The lamp flashes three times. The note on its casing says: darkness first, then a flash, then a shadow. Restore the sequence.',
+    answerType: 'order',
+    options: [
+      { id: 'DARK', ru: 'Темнота', en: 'Darkness' },
+      { id: 'FLASH', ru: 'Вспышка', en: 'Flash' },
+      { id: 'SHADOW', ru: 'Тень', en: 'Shadow' }
+    ]
+  },
+  'discover-hidden-room-number': {
+    titleRu: 'Номер комнаты',
+    titleEn: 'The Room Number',
+    promptRu: 'Под слоем краски проступает номер: сначала номер этого этажа, затем номер двери, которую отель скрывает. Введите четыре цифры.',
+    promptEn: 'A number emerges beneath the paint: first this floor, then the hidden door number. Enter four digits.',
+    answerType: 'text',
+    maxLength: 4
+  },
+  'speak-with-the-echo': {
+    titleRu: 'Разговор с эхом',
+    titleEn: 'Speak with the Echo',
+    promptRu: 'Эхо повторяет: «Я заперт на этаже, которого не существует». Назовите номер этажа, на котором вы находитесь.',
+    promptEn: 'The echo repeats: "I am locked on the floor that does not exist." Enter the number of this floor.',
+    answerType: 'text',
+    maxLength: 2
   }
 }
 
@@ -454,6 +492,8 @@ const words = {
     empty: 'Пока здесь ничего нет.',
     needLogin: 'Войдите через Google, чтобы сохранить прогресс.',
     selectThree: 'Выберите ровно три предмета.',
+    selectOrder: 'Нажимайте в правильном порядке',
+    reset: 'Сбросить порядок',
     story: 'Исследовать',
     journal: 'Дневник',
     inventory: 'Вещи',
@@ -464,8 +504,6 @@ const words = {
     investigate: 'Расследование',
     chapter: 'Текущая глава',
     evidence: 'Обнаружена улика',
-    selectOrder: 'Нажимайте в правильном порядке',
-    reset: 'Сбросить порядок',
     mainMenu: 'В главное меню',
     noMore: 'На этаже больше нечего искать.',
     lookAround: 'Осмотритесь. Важные предметы отмечены слабым свечением.'
@@ -487,6 +525,8 @@ const words = {
     empty: 'Nothing here yet.',
     needLogin: 'Sign in with Google to save your progress.',
     selectThree: 'Select exactly three objects.',
+    selectOrder: 'Tap in the correct order',
+    reset: 'Reset order',
     story: 'Explore',
     journal: 'Journal',
     inventory: 'Items',
@@ -497,8 +537,6 @@ const words = {
     investigate: 'Investigation',
     chapter: 'Current chapter',
     evidence: 'Clue discovered',
-    selectOrder: 'Tap in the correct order',
-    reset: 'Reset order',
     mainMenu: 'Main menu',
     noMore: 'Nothing more to find on this floor.',
     lookAround: 'Look around. Important objects carry a faint glow.'
@@ -1253,6 +1291,27 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('answer-the-keeper')}`} onClick={() => openBySlug('answer-the-keeper')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ГОЛОС' : 'THE VOICE'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 10 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-windowless-room')}`} onClick={() => openBySlug('inspect-windowless-room')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЗАПЕЧАТАННЫЙ ПРОЁМ' : 'SEALED PASSAGE'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-light-signal')}`} onClick={() => openBySlug('reconstruct-light-signal')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЛАМПА' : 'THE LAMP'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('discover-hidden-room-number')}`} onClick={() => openBySlug('discover-hidden-room-number')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'НОМЕР ПОД КРАСКОЙ' : 'HIDDEN NUMBER'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('speak-with-the-echo')}`} onClick={() => openBySlug('speak-with-the-echo')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЭХО' : 'THE ECHO'}</span>
                 </button>
               </div>
             )}
