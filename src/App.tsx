@@ -1,417 +1,625 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  BookOpen,
-  Check,
-  ChevronRight,
-  Languages,
-  LockKeyhole,
-  Package,
-  Sparkles
+  ArrowLeft, BookOpen, Check, ChevronRight, Languages,
+  LockKeyhole, Package, Sparkles, X
 } from 'lucide-react'
 import { initTelegram } from './lib/telegram'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type Lang = 'ru' | 'en'
-type Choice = 'trust' | 'hide'
+type Tab = 'story' | 'journal' | 'inventory' | 'floors'
 
-type RemoteTask = {
+type Quest = {
   slug: string
   title: string
   description: string
   sort_order: number
+  is_required: boolean
 }
 
-type StoryStatus = 'loading' | 'loaded' | 'error' | 'offline'
+type Floor = {
+  id: number
+  slug: string
+  title: string
+  summary: string
+  quests: Quest[]
+  choices: any[]
+}
 
-const copy = {
-  ru: {
-    title: '13 этаж — не существует',
-    subtitle: 'Здание помнит каждого гостя.',
-    floor: 'ЭТАЖ 01',
-    chapter: 'Регистрация',
-    location: 'Вестибюль · 23:17',
-    intro: 'Вы приходите в себя у стойки регистрации. За окном — неподвижный дождь. Пожилой администратор протягивает вам ключ без номера.',
-    objective: 'Найти три страницы журнала',
-    clue1: 'Осмотреть стойку регистрации',
-    clue2: 'Поговорить с администратором',
-    clue3: 'Найти страницу у лифта',
-    choiceTitle: 'Администратор наклоняется ближе',
-    dialogue: '«Если услышите звонок из пустого номера — не отвечайте. И, пожалуйста, не спрашивайте про тринадцатый этаж».',
-    trust: 'Спросить, что он скрывает',
-    hide: 'Спрятать ключ и промолчать',
-    trustResult: 'Администратор замечает вашу настойчивость и передаёт записку: «Комната 108. До полуночи».',
-    hideResult: 'Администратор отводит взгляд. Вы замечаете, что на бирке ключа проступает число 108.',
-    journal: 'Дневник',
-    inventory: 'Инвентарь',
-    floors: 'Этажи',
-    locked: 'Закрыто',
-    next: 'Продолжить историю',
-    reset: 'Сбросить демо',
-    demo: 'Демо-режим',
-    connected: 'Supabase настроен',
-    footer: 'Глава первая · Прогресс аккаунта синхронизируется с сервером',
-    loading: 'Загружаем задания из Supabase…',
-    loaded: 'Задания загружены из Supabase',
-    loadError: 'Не удалось загрузить задания — показана демо-версия',
-    signIn: 'Войти через Google',
-    signOut: 'Выйти',
-    signedIn: 'Вы вошли как',
-    authUnavailable: 'Авторизация пока недоступна.',
-    authError: 'Не удалось выполнить вход. Попробуйте ещё раз.',
-    progressError: 'Не удалось сохранить прогресс. Проверьте соединение и попробуйте снова.',
-    resetBlocked: 'Сброс демо недоступен для аккаунта: серверный прогресс защищён.'
+type Option = {
+  id: string
+  ru: string
+  en: string
+}
+
+type MiniGame = {
+  titleRu: string
+  titleEn: string
+  promptRu: string
+  promptEn: string
+  answerType: 'single' | 'multi' | 'order' | 'text'
+  options?: Option[]
+  maxLength?: number
+}
+
+const miniGames: Record<string, MiniGame> = {
+  'inspect-reception': {
+    titleRu: 'Осмотр стойки регистрации',
+    titleEn: 'Reception investigation',
+    promptRu: 'Выберите три предмета, которые выглядят подозрительно.',
+    promptEn: 'Select the three suspicious objects.',
+    answerType: 'multi',
+    options: [
+      { id: 'ledger', ru: 'Журнал с вырванной страницей', en: 'Guestbook with a torn page' },
+      { id: 'key', ru: 'Ключ без номера', en: 'Unnumbered key' },
+      { id: 'photo', ru: 'Фотография пустого коридора', en: 'Photo of an empty corridor' },
+      { id: 'cup', ru: 'Чашка кофе', en: 'Coffee cup' },
+      { id: 'pen', ru: 'Обычная ручка', en: 'Ordinary pen' }
+    ]
   },
-  en: {
-    title: 'The 13th Floor Does Not Exist',
-    subtitle: 'The building remembers every guest.',
-    floor: 'FLOOR 01',
-    chapter: 'Check-in',
-    location: 'Lobby · 11:17 PM',
-    intro: 'You wake up at the reception desk. Outside, the rain hangs motionless. The elderly clerk hands you a key with no room number.',
-    objective: 'Find three pages of the guestbook',
-    clue1: 'Inspect the reception desk',
-    clue2: 'Talk to the clerk',
-    clue3: 'Find the page by the elevator',
-    choiceTitle: 'The clerk leans closer',
-    dialogue: '“If you hear a phone ring in an empty room, do not answer. And please, do not ask about the thirteenth floor.”',
-    trust: 'Ask what he is hiding',
-    hide: 'Hide the key and stay silent',
-    trustResult: 'The clerk notices your persistence and slips you a note: “Room 108. Before midnight.”',
-    hideResult: 'The clerk looks away. You notice the number 108 emerging on the key tag.',
-    journal: 'Journal',
-    inventory: 'Inventory',
-    floors: 'Floors',
-    locked: 'Locked',
-    next: 'Continue story',
-    reset: 'Reset demo',
-    demo: 'Demo mode',
-    connected: 'Supabase configured',
-    footer: 'Chapter one · Account progress syncs with the server',
-    loading: 'Loading quests from Supabase…',
-    loaded: 'Quests loaded from Supabase',
-    loadError: 'Could not load quests — showing demo content',
-    signIn: 'Sign in with Google',
-    signOut: 'Sign out',
-    signedIn: 'Signed in as',
-    authUnavailable: 'Sign-in is not available yet.',
-    authError: 'Could not sign in. Please try again.',
-    progressError: 'Could not save progress. Check your connection and try again.',
-    resetBlocked: 'Demo reset is disabled for accounts to protect server progress.'
+
+  'talk-to-clerk': {
+    titleRu: 'Разговор с администратором',
+    titleEn: 'Talk to the clerk',
+    promptRu: 'Администратор утверждает, что уже выдавал вам ключ. Какую деталь нужно уточнить?',
+    promptEn: 'The clerk claims he has already given you the key. What should you ask?',
+    answerType: 'single',
+    options: [
+      { id: 'weather', ru: 'Какая сегодня погода?', en: 'What is the weather?' },
+      { id: 'reflection', ru: 'Почему на бирке нет номера комнаты?', en: 'Why is there no room number on the tag?' },
+      { id: 'dinner', ru: 'Что было на ужин?', en: 'What was served for dinner?' }
+    ]
+  },
+
+  'find-elevator-page': {
+    titleRu: 'Страницы у лифта',
+    titleEn: 'Pages by the elevator',
+    promptRu: 'Расставьте события по времени: прибытие, выдача ключа, звонок.',
+    promptEn: 'Arrange the events by time: arrival, key issued, phone call.',
+    answerType: 'order',
+    options: [
+      { id: 'arrival', ru: '23:04 — Гость прибыл', en: '11:04 PM — Guest arrived' },
+      { id: 'key', ru: '23:09 — Выдан ключ', en: '11:09 PM — Key issued' },
+      { id: 'call', ru: '23:17 — Звонок из пустого номера', en: '11:17 PM — Call from an empty room' }
+    ]
+  },
+
+  'examine-corridor': {
+    titleRu: 'Номера коридора',
+    titleEn: 'Corridor numbers',
+    promptRu: 'После номера 1208 идёт 1210. Какой номер исчез?',
+    promptEn: 'After room 1208 comes 1210. Which number is missing?',
+    answerType: 'single',
+    options: [
+      { id: '1209', ru: '1209', en: '1209' },
+      { id: '1211', ru: '1211', en: '1211' },
+      { id: '1309', ru: '1309', en: '1309' }
+    ]
+  },
+
+  'check-room-1208': {
+    titleRu: 'Замок 1208',
+    titleEn: 'Room 1208 lock',
+    promptRu: 'На двери написан номер комнаты. Введите его на панели.',
+    promptEn: 'The room number is written on the door. Enter it on the keypad.',
+    answerType: 'text',
+    maxLength: 4
+  },
+
+  'follow-the-whisper': {
+    titleRu: 'Шёпот за стеной',
+    titleEn: 'Whisper behind the wall',
+    promptRu: 'Повторите последовательность: налево, направо, налево.',
+    promptEn: 'Repeat the sequence: left, right, left.',
+    answerType: 'order',
+    options: [
+      { id: 'L', ru: '← Налево', en: '← Left' },
+      { id: 'R', ru: '→ Направо', en: '→ Right' }
+    ]
+  },
+
+  'find-hidden-plan': {
+    titleRu: 'Скрытый план',
+    titleEn: 'Hidden floor plan',
+    promptRu: 'Найдите панель, за которой спрятана схема.',
+    promptEn: 'Find the panel hiding the floor plan.',
+    answerType: 'single',
+    options: [
+      { id: 'wood', ru: 'Деревянная панель', en: 'Wooden panel' },
+      { id: 'wall', ru: 'Панель с царапиной в форме стрелки', en: 'Panel with an arrow-shaped scratch' },
+      { id: 'metal', ru: 'Металлическая панель', en: 'Metal panel' }
+    ]
+  },
+
+  'inspect-the-floor-plan': {
+    titleRu: 'Несовпадение на плане',
+    titleEn: 'Map discrepancy',
+    promptRu: 'Между комнатами 12 и 14 на схеме есть дверь. Какой номер должен быть на ней?',
+    promptEn: 'The map shows a door between rooms 12 and 14. What number should it have?',
+    answerType: 'single',
+    options: [
+      { id: '13', ru: '13', en: '13' },
+      { id: '15', ru: '15', en: '15' },
+      { id: '12', ru: '12', en: '12' }
+    ]
+  },
+
+  'enter-room-1313': {
+    titleRu: 'Дверь 1313',
+    titleEn: 'Room 1313',
+    promptRu: 'Голос за дверью просит повторить номер, который нельзя произносить. Введите код.',
+    promptEn: 'The voice asks you to repeat the number that must not be spoken. Enter the code.',
+    answerType: 'text',
+    maxLength: 4
+  },
+
+  'read-tomorrows-entry': {
+    titleRu: 'Завтрашняя запись',
+    titleEn: 'Tomorrow’s entry',
+    promptRu: 'Найдите запись, которая не могла быть написана сегодня.',
+    promptEn: 'Find the entry that could not have been written today.',
+    answerType: 'single',
+    options: [
+      { id: 'today', ru: '23:10 — Гость попросил одеяло.', en: '11:10 PM — Guest asked for a blanket.' },
+      { id: 'tomorrow', ru: 'Завтра, 08:00 — Я проснулся на несуществующем этаже.', en: 'Tomorrow, 8 AM — I woke up on a nonexistent floor.' },
+      { id: 'yesterday', ru: 'Вчера — Администратор закрыл смену.', en: 'Yesterday — The clerk ended his shift.' }
+    ]
+  },
+
+  'find-the-original-guestbook': {
+    titleRu: 'Первоначальный журнал',
+    titleEn: 'The original guestbook',
+    promptRu: 'Найдите предмет, указывающий на тайник старого журнала.',
+    promptEn: 'Find the object pointing to the hiding place of the old guestbook.',
+    answerType: 'single',
+    options: [
+      { id: 'brass-key', ru: 'Латунный ключ с цифрой 13', en: 'Brass key marked 13' },
+      { id: 'lamp', ru: 'Настольная лампа', en: 'Desk lamp' },
+      { id: 'clock', ru: 'Остановившиеся часы', en: 'Stopped clock' }
+    ]
   }
 }
 
-const tasks = ['inspect-reception', 'talk-to-clerk', 'find-elevator-page'] as const
+const words = {
+  ru: {
+    title: '13 этаж — не существует',
+    story: 'История',
+    journal: 'Дневник',
+    inventory: 'Инвентарь',
+    floors: 'Этажи',
+    settings: 'Настройки',
+    language: 'Язык',
+    signIn: 'Войти через Google',
+    signOut: 'Выйти',
+    loading: 'Загружаем игру…',
+    objective: 'Задания этажа',
+    locked: 'Закрыто',
+    open: 'Открыт',
+    submit: 'Проверить ответ',
+    retry: 'Попробовать ещё раз',
+    success: 'Ответ принят. Улика сохранена.',
+    wrong: 'Ответ не подошёл. Попробуйте ещё раз.',
+    answer: 'Ваш ответ',
+    back: 'Назад',
+    close: 'Закрыть задание',
+    intro: 'Вы приходите в себя в старом отеле. Свет мерцает. На стойке лежит ключ без номера.',
+    error: 'Не удалось выполнить действие. Проверьте соединение.',
+    empty: 'Пока здесь ничего нет.',
+    account: 'Аккаунт'
+  },
+  en: {
+    title: 'The 13th Floor Does Not Exist',
+    story: 'Story',
+    journal: 'Journal',
+    inventory: 'Inventory',
+    floors: 'Floors',
+    settings: 'Settings',
+    language: 'Language',
+    signIn: 'Sign in with Google',
+    signOut: 'Sign out',
+    loading: 'Loading game…',
+    objective: 'Floor quests',
+    locked: 'Locked',
+    open: 'Open',
+    submit: 'Check answer',
+    retry: 'Try again',
+    success: 'Answer accepted. Clue saved.',
+    wrong: 'Incorrect answer. Try again.',
+    answer: 'Your answer',
+    back: 'Back',
+    close: 'Close quest',
+    intro: 'You wake up in an old hotel. The lights flicker. An unnumbered key rests on the desk.',
+    error: 'Action failed. Check your connection.',
+    empty: 'Nothing here yet.',
+    account: 'Account'
+  }
+}
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('ru')
-
-  const [choice, setChoice] = useState<Choice | null>(
-    () => localStorage.getItem('thirteen-choice') as Choice | null
+  const [lang, setLang] = useState<Lang>(() =>
+    (localStorage.getItem('thirteen-language') as Lang) || 'ru'
   )
+  const [tab, setTab] = useState<Tab>('story')
+  const [floors, setFloors] = useState<Floor[]>([])
+  const [currentFloor, setCurrentFloor] = useState(1)
+  const [completed, setCompleted] = useState<string[]>([])
+  const [user, setUser] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [activeQuest, setActiveQuest] = useState<Quest | null>(null)
+  const [answer, setAnswer] = useState('')
+  const [selected, setSelected] = useState<string[]>([])
+  const [sequence, setSequence] = useState<string[]>([])
+  const [result, setResult] = useState<'success' | 'wrong' | null>(null)
+  const [settings, setSettings] = useState(false)
 
-  const [done, setDone] = useState<string[]>(() => {
-    const saved = JSON.parse(localStorage.getItem('thirteen-tasks') || '[]') as string[]
-    const legacy: Record<string, string> = {
-      clue1: 'inspect-reception',
-      clue2: 'talk-to-clerk',
-      clue3: 'find-elevator-page'
-    }
-    return saved.map(id => legacy[id] || id).filter(id => tasks.includes(id as typeof tasks[number]))
-  })
-
-  const [tab, setTab] = useState<'story' | 'journal' | 'inventory' | 'floors'>('story')
-  const [remoteTasks, setRemoteTasks] = useState<RemoteTask[]>([])
-  const [storyStatus, setStoryStatus] = useState<StoryStatus>(
-    isSupabaseConfigured ? 'loading' : 'offline'
-  )
-
-  const [authUser, setAuthUser] = useState<any>(null)
-  const [authLoading, setAuthLoading] = useState(false)
-  const [authMessage, setAuthMessage] = useState('')
-  const [progressLoading, setProgressLoading] = useState(false)
-
-  const t = copy[lang]
-
-  const telegram = useMemo(
-    () => typeof window !== 'undefined' ? window.Telegram?.WebApp : null,
-    []
-  )
+  const t = words[lang]
+  const telegram = useMemo(() => window.Telegram?.WebApp, [])
 
   useEffect(() => {
     initTelegram()
   }, [])
 
-  // Восстанавливаем сессию и отслеживаем вход/выход
   useEffect(() => {
-    if (!supabase) return
+    localStorage.setItem('thirteen-language', lang)
+  }, [lang])
 
-    let mounted = true
-
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!mounted) return
-      if (error) console.error('Session error:', error)
-      setAuthUser(data.session?.user ?? null)
-    })
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setAuthUser(session?.user ?? null)
-        setAuthMessage('')
-        setAuthLoading(false)
-      }
-    )
-
-    return () => {
-      mounted = false
-      listener.subscription.unsubscribe()
-    }
-  }, [])
-
-  // Вход через Google
-  const handleGoogleAuth = async () => {
+  const loadGame = useCallback(async () => {
     if (!supabase) {
-      setAuthMessage(t.authUnavailable)
+      setLoading(false)
       return
     }
 
-    if (authUser) {
-      setAuthLoading(true)
-      const { error } = await supabase.auth.signOut()
+    setLoading(true)
 
-      if (error) {
-        console.error('Sign out error:', error)
-        setAuthMessage(error.message)
-      }
-
-      setAuthLoading(false)
-      return
-    }
-
-    setAuthLoading(true)
-    setAuthMessage('')
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin
-      }
-    })
+    const [{ data: rows, error }, { data: sessionData }] = await Promise.all([
+      supabase
+        .from('floors')
+        .select(`
+          id, slug, sort_order,
+          floor_translations!inner(language,title,summary),
+          quests(id,slug,sort_order,is_required,quest_translations!inner(language,title,description)),
+          story_choices(slug,next_node_slug)
+        `)
+        .eq('is_published', true)
+        .eq('floor_translations.language', lang)
+        .order('sort_order'),
+      supabase.auth.getSession()
+    ])
 
     if (error) {
-      console.error('Google sign-in error:', error)
-      setAuthMessage(t.authError)
-      setAuthLoading(false)
+      console.error(error)
+      setMessage(t.error)
+      setLoading(false)
+      return
     }
-  }
 
-  // Локальное сохранение используется только без авторизации
-  useEffect(() => {
-    if (!authUser) localStorage.setItem('thirteen-tasks', JSON.stringify(done))
-  }, [done, authUser])
+    const mapped: Floor[] = (rows ?? []).map((floor: any) => {
+      const translation = Array.isArray(floor.floor_translations)
+        ? floor.floor_translations[0]
+        : floor.floor_translations
 
-  useEffect(() => {
-    if (!authUser && choice) localStorage.setItem('thirteen-choice', choice)
-  }, [choice, authUser])
-
-  // Загружаем задания первого этажа из Supabase
-  useEffect(() => {
-    let cancelled = false
-
-    async function loadQuests() {
-      if (!supabase) {
-        setStoryStatus('offline')
-        return
-      }
-
-      setStoryStatus('loading')
-
-      const { data, error } = await supabase
-        .from('quests')
-        .select('slug, sort_order, quest_translations!inner(language, title, description)')
-        .eq('floor_id', 1)
-        .eq('quest_translations.language', lang)
-        .order('sort_order')
-
-      if (cancelled) return
-
-      if (error || !data || data.length === 0) {
-        console.error('Could not load floor quests from Supabase:', error)
-        setRemoteTasks([])
-        setStoryStatus('error')
-        return
-      }
-
-      const mapped = data.map((quest: any) => {
-        const translation = Array.isArray(quest.quest_translations)
-          ? quest.quest_translations[0]
+      const quests = (floor.quests ?? []).map((quest: any) => {
+        const tr = Array.isArray(quest.quest_translations)
+          ? quest.quest_translations.find((item: any) => item.language === lang)
           : quest.quest_translations
 
         return {
           slug: quest.slug,
+          title: tr?.title ?? quest.slug,
+          description: tr?.description ?? '',
           sort_order: quest.sort_order,
-          title: translation?.title ?? '',
-          description: translation?.description ?? ''
+          is_required: quest.is_required
         }
-      }).filter((quest: RemoteTask) => quest.title)
+      }).sort((a: Quest, b: Quest) => a.sort_order - b.sort_order)
 
-      setRemoteTasks(mapped)
-      setStoryStatus(mapped.length ? 'loaded' : 'error')
-    }
+      return {
+        id: floor.id,
+        slug: floor.slug,
+        title: translation?.title ?? `Floor ${floor.id}`,
+        summary: translation?.summary ?? '',
+        quests,
+        choices: floor.story_choices ?? []
+      }
+    }).sort((a, b) => a.id - b.id)
 
-    void loadQuests()
+    setFloors(mapped)
 
-    return () => {
-      cancelled = true
-    }
-  }, [lang])
+    const session = sessionData.session
+    setUser(session?.user ?? null)
 
-  // Загружаем серверный прогресс после восстановления авторизации
-  useEffect(() => {
-    let cancelled = false
+    if (session?.access_token) {
+      const { data, error: progressError } = await supabase.functions.invoke(
+        'game-progress',
+        {
+          body: { action: 'load' },
+          headers: { Authorization: `Bearer ${session.access_token}` }
+        }
+      )
 
-    async function loadPlayerProgress() {
-      if (!supabase || !authUser) return
-      setProgressLoading(true)
+      if (progressError || data?.error) {
+        console.error(progressError ?? data?.error)
+        setMessage(t.error)
+      } else {
+        setCurrentFloor(Number(data?.progress?.current_floor ?? 1))
 
-      try {
-        const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
-        if (sessionError) throw sessionError
+        const done = (data?.quests ?? [])
+          .filter((item: any) => item.status === 'completed')
+          .map((item: any) => {
+            const relation = Array.isArray(item.quests)
+              ? item.quests[0]
+              : item.quests
 
-        const token = sessionData.session?.access_token
-        if (!token) return
-
-        const { data, error } = await supabase.functions.invoke('game-progress', {
-          body: { action: 'load', floorId: 1 },
-          headers: { Authorization: `Bearer ${token}` }
-        })
-
-        if (error) throw error
-        if (data?.error) throw new Error(data.error)
-        if (cancelled) return
-
-        const completed = (data?.quests ?? [])
-          .filter((row: any) => row.status === 'completed')
-          .map((row: any) => {
-            const relation = Array.isArray(row.quests) ? row.quests[0] : row.quests
-            return relation?.slug
+            return relation?.slug ?? null
           })
-          .filter((slug: unknown): slug is string => typeof slug === 'string')
+          .filter(Boolean)
 
-        setDone(completed)
-
-        const savedSlug = data?.progress?.story_state?.floor_1_choice
-        const joinedChoice = (data?.choices ?? [])
-          .map((row: any) => Array.isArray(row.story_choices) ? row.story_choices[0] : row.story_choices)
-          .find((item: any) => item?.slug === savedSlug)?.slug
-
-        const choiceSlug = savedSlug || joinedChoice
-        setChoice(choiceSlug === 'ask-clerk' ? 'trust' : choiceSlug === 'stay-silent' ? 'hide' : null)
-        setAuthMessage('')
-      } catch (error) {
-        console.error('Could not load player progress:', error)
-        if (!cancelled) setAuthMessage(t.progressError)
-      } finally {
-        if (!cancelled) setProgressLoading(false)
+        setCompleted(done)
       }
+    } else {
+      setCurrentFloor(1)
+      setCompleted(JSON.parse(localStorage.getItem('thirteen-completed') || '[]'))
     }
 
-    void loadPlayerProgress()
-    return () => { cancelled = true }
-  }, [authUser])
+    setLoading(false)
+  }, [lang, t.error])
 
-  // Сохраняем выполнение задания на сервере
-  const toggleTask = async (id: string) => {
-    if (done.includes(id) || progressLoading) return
-
-    if (authUser && supabase) {
-      setProgressLoading(true)
-
-      try {
-        const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
-        if (sessionError) throw sessionError
-
-        const token = sessionData.session?.access_token
-        if (!token) throw new Error('No active session')
-
-        const { data, error } = await supabase.functions.invoke('game-progress', {
-          body: { action: 'complete_quest', floorId: 1, questSlug: id },
-          headers: { Authorization: `Bearer ${token}` }
-        })
-
-        if (error) throw error
-        if (data?.error) throw new Error(data.error)
-
-        setDone(old => old.includes(id) ? old : [...old, id])
-        setAuthMessage('')
-      } catch (error) {
-        console.error('Could not save quest:', error)
-        setAuthMessage(t.progressError)
-      } finally {
-        setProgressLoading(false)
-      }
-
+  useEffect(() => {
+    if (!supabase) {
+      setLoading(false)
       return
     }
 
-    setDone(old => old.includes(id) ? old : [...old, id])
+    void loadGame()
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      setTimeout(() => void loadGame(), 0)
+    })
+
+    return () => listener.subscription.unsubscribe()
+  }, [loadGame])
+
+  const activeFloor = floors.find(floor => floor.id === currentFloor) ?? floors[0]
+
+  const doneCount = activeFloor?.quests.filter(quest =>
+    completed.includes(quest.slug)
+  ).length ?? 0
+
+  const login = async () => {
+    if (!supabase) {
+      setMessage(t.error)
+      return
+    }
+
+    if (user) {
+      await supabase.auth.signOut()
+      return
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin }
+    })
+
+    if (error) setMessage(t.error)
   }
 
-  // Сохраняем сюжетный выбор на сервере
-  const selectStoryChoice = async (value: Choice) => {
-    if (progressLoading) return
+  const openQuest = (quest: Quest) => {
+    setActiveQuest(quest)
+    setAnswer('')
+    setSelected([])
+    setSequence([])
+    setResult(null)
+  }
 
-    if (authUser && supabase) {
-      setProgressLoading(true)
+  const closeQuest = () => {
+    setActiveQuest(null)
+    setAnswer('')
+    setSelected([])
+    setSequence([])
+    setResult(null)
+  }
 
-      try {
-        const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
-        if (sessionError) throw sessionError
+  const toggleOption = (id: string, game: MiniGame) => {
+    if (game.answerType === 'multi') {
+      setSelected(old => old.includes(id)
+        ? old.filter(item => item !== id)
+        : [...old, id])
+    } else if (game.answerType === 'order') {
+      setSequence(old => old.includes(id) ? old : [...old, id])
+    } else {
+      setSelected([id])
+    }
+  }
 
-        const token = sessionData.session?.access_token
-        if (!token) throw new Error('No active session')
+  const submitAnswer = async () => {
+    if (!activeQuest || !activeFloor || !supabase) return
 
-        const choiceSlug = value === 'trust' ? 'ask-clerk' : 'stay-silent'
+    const game = miniGames[activeQuest.slug]
+    if (!game) {
+      setMessage(t.error)
+      return
+    }
 
-        const { data, error } = await supabase.functions.invoke('game-progress', {
-          body: { action: 'choose_story', floorId: 1, choiceSlug },
-          headers: { Authorization: `Bearer ${token}` }
-        })
+    const submitted = game.answerType === 'multi'
+      ? [...selected].sort().join('|')
+      : game.answerType === 'order'
+        ? sequence.join(',')
+        : game.answerType === 'single'
+          ? selected[0] ?? ''
+          : answer.trim()
 
-        if (error) throw error
-        if (data?.error) throw new Error(data.error)
+    if (!submitted) return
 
-        setChoice(value)
-        setAuthMessage('')
-      } catch (error) {
-        console.error('Could not save story choice:', error)
-        setAuthMessage(t.progressError)
-      } finally {
-        setProgressLoading(false)
+    setBusy(true)
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession()
+      const token = sessionData.session?.access_token
+
+      if (!token) throw new Error('Sign in required')
+
+      const { data, error } = await supabase.functions.invoke('game-progress', {
+        body: {
+          action: 'complete_minigame',
+          floorId: activeFloor.id,
+          questSlug: activeQuest.slug,
+          answer: submitted
+        },
+        headers: { Authorization: `Bearer ${token}` }
+      })
+
+      if (error || data?.error) {
+        throw new Error(data?.error ?? error?.message)
       }
 
-      return
-    }
+      setResult('success')
+      setCompleted(old => old.includes(activeQuest.slug)
+        ? old
+        : [...old, activeQuest.slug])
 
-    setChoice(value)
+      if (data?.progress?.current_floor) {
+        setCurrentFloor(Number(data.progress.current_floor))
+      }
+
+      await loadGame()
+    } catch (error) {
+      console.error(error)
+      setResult('wrong')
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const reset = () => {
-    if (authUser) {
-      setAuthMessage(t.resetBlocked)
-      return
+  const renderMiniGame = () => {
+    if (!activeQuest) return null
+
+    const game = miniGames[activeQuest.slug]
+    if (!game) {
+      return <p>{t.error}</p>
     }
 
-    setDone([])
-    setChoice(null)
-    localStorage.removeItem('thirteen-tasks')
-    localStorage.removeItem('thirteen-choice')
+    const options = game.options ?? []
+    const active = game.answerType === 'order' ? sequence : selected
+
+    return (
+      <div className="minigame">
+        <h2>{lang === 'ru' ? game.titleRu : game.titleEn}</h2>
+
+        <p className="intro">
+          {lang === 'ru' ? game.promptRu : game.promptEn}
+        </p>
+
+        {game.answerType === 'text' && (
+          <input
+            className="answer-input"
+            value={answer}
+            maxLength={game.maxLength ?? 40}
+            onChange={event => setAnswer(event.target.value)}
+            placeholder={t.answer}
+            inputMode="numeric"
+          />
+        )}
+
+        {game.answerType === 'order' && (
+          <p className="section-label">
+            {lang === 'ru'
+              ? 'Нажимайте в правильном порядке'
+              : 'Tap in the correct order'}
+          </p>
+        )}
+
+        <div className="mini-options">
+          {options.map((option, index) => {
+            const isSelected = active.includes(option.id)
+            const order = sequence.indexOf(option.id)
+
+            return (
+              <button
+                key={option.id}
+                className={`mini-option ${isSelected ? 'selected' : ''}`}
+                onClick={() => toggleOption(option.id, game)}
+                disabled={game.answerType === 'order' && isSelected}
+              >
+                <span className="mini-number">
+                  {game.answerType === 'order' && isSelected
+                    ? order + 1
+                    : String(index + 1).padStart(2, '0')}
+                </span>
+
+                <span>
+                  {lang === 'ru' ? option.ru : option.en}
+                </span>
+
+                {isSelected && <Check size={16} />}
+              </button>
+            )
+          })}
+        </div>
+
+        {game.answerType === 'order' && sequence.length > 0 && (
+          <button
+            className="secondary-action"
+            onClick={() => setSequence([])}
+          >
+            {lang === 'ru' ? 'Сбросить порядок' : 'Reset order'}
+          </button>
+        )}
+
+        {result === 'wrong' && (
+          <div className="result error-result">{t.wrong}</div>
+        )}
+
+        {result === 'success' && (
+          <div className="result success-result">
+            <Check size={18} />
+            {t.success}
+          </div>
+        )}
+
+        {result !== 'success' ? (
+          <button
+            className="primary"
+            onClick={() => void submitAnswer()}
+            disabled={
+              busy ||
+              (game.answerType === 'text'
+                ? !answer.trim()
+                : active.length === 0)
+            }
+          >
+            {busy ? '…' : t.submit}
+            <ChevronRight size={17} />
+          </button>
+        ) : (
+          <button className="primary" onClick={closeQuest}>
+            {t.back}
+            <ChevronRight size={17} />
+          </button>
+        )}
+
+        <button className="secondary-action" onClick={closeQuest}>
+          <ArrowLeft size={15} />
+          {t.close}
+        </button>
+      </div>
+    )
   }
 
-  const taskNames = tasks.map((id, i) =>
-    remoteTasks.find(task => task.slug === id)?.title || [t.clue1, t.clue2, t.clue3][i]
-  )
+  if (loading) {
+    return (
+      <main className="shell">
+        <div className="loading-screen">
+          <span className="brand-mark">13</span>
+          <p>{t.loading}</p>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="shell">
@@ -424,62 +632,65 @@ export default function App() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button
-            className="lang"
-            onClick={handleGoogleAuth}
-            disabled={authLoading}
-          >
-            {authLoading
-              ? '...'
-              : authUser
-                ? t.signOut
-                : t.signIn}
+        <div className="header-actions">
+          <button className="lang" onClick={() => setSettings(!settings)}>
+            <Languages size={15} />
+            {lang.toUpperCase()}
           </button>
 
-          <button
-            className="lang"
-            onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')}
-          >
-            <Languages size={16} />
-            {lang.toUpperCase()}
+          <button className="lang" onClick={() => void login()}>
+            {user ? t.signOut : t.signIn}
           </button>
         </div>
       </header>
 
-      {authUser && (
-        <p
-          className="intro"
-          style={{ textAlign: 'center', fontSize: 12, marginTop: 8 }}
-        >
-          {t.signedIn} {authUser.email}
-        </p>
+      {settings && (
+        <section className="settings-panel">
+          <b>{t.settings}</b>
+          <span>{t.language}</span>
+
+          <div>
+            <button
+              className={lang === 'ru' ? 'selected' : ''}
+              onClick={() => setLang('ru')}
+            >
+              Русский
+            </button>
+
+            <button
+              className={lang === 'en' ? 'selected' : ''}
+              onClick={() => setLang('en')}
+            >
+              English
+            </button>
+          </div>
+
+          <small>
+            {t.account}: {user?.email ?? 'Guest'}
+          </small>
+        </section>
       )}
 
-      {authMessage && (
-        <p
-          className="intro"
-          role="status"
-          style={{ textAlign: 'center', fontSize: 12 }}
-        >
-          {authMessage}
-        </p>
-      )}
+      {message && <p className="intro">{message}</p>}
 
       <section className="hero">
         <div className="hero-image">
           <div className="vignette" />
-          <span className="location">{t.location}</span>
+
+          <span className="location">
+            FLOOR {String(currentFloor).padStart(2, '0')} · 23:17
+          </span>
+
           <div className="hero-title">
-            <span>{t.floor}</span>
-            <h1>{t.title}</h1>
-            <p>{t.subtitle}</p>
+            <span>THE HOTEL · {String(currentFloor).padStart(2, '0')}</span>
+            <h1>{activeFloor?.title ?? t.title}</h1>
+            <p>{activeFloor?.summary}</p>
           </div>
         </div>
       </section>
 
       <nav className="tabs">
-        {(['story', 'journal', 'inventory', 'floors'] as const).map((id, i) => (
+        {(['story', 'journal', 'inventory', 'floors'] as Tab[]).map((id, i) => (
           <button
             key={id}
             className={tab === id ? 'tab active' : 'tab'}
@@ -491,7 +702,10 @@ export default function App() {
               <Package size={15} />,
               <LockKeyhole size={15} />
             ][i]}
-            <span>{[t.chapter, t.journal, t.inventory, t.floors][i]}</span>
+
+            <span>
+              {[t.story, t.journal, t.inventory, t.floors][i]}
+            </span>
           </button>
         ))}
       </nav>
@@ -508,105 +722,71 @@ export default function App() {
           {tab === 'story' && (
             <>
               <div className="eyebrow">
-                CHAPTER 01 <span>•</span> {t.chapter.toUpperCase()}
+                CHAPTER {String(currentFloor).padStart(2, '0')}
+                <span> • </span>
+                {activeFloor?.title?.toUpperCase()}
               </div>
 
-              <p className="intro">{t.intro}</p>
+              <p className="intro">
+                {currentFloor === 1 ? t.intro : activeFloor?.summary}
+              </p>
 
               <div className="divider" />
 
               <div className="section-head">
                 <div>
-                  <small>YOUR OBJECTIVE</small>
-                  <h2>{t.objective}</h2>
+                  <small>{t.objective.toUpperCase()}</small>
+                  <h2>{activeFloor?.title}</h2>
                 </div>
-                <b className="count">{done.length}/3</b>
+
+                <b className="count">
+                  {doneCount}/{activeFloor?.quests.length ?? 0}
+                </b>
               </div>
 
               <div className="progress">
-                <i style={{ width: `${done.length / 3 * 100}%` }} />
+                <i
+                  style={{
+                    width: `${
+                      activeFloor?.quests.length
+                        ? doneCount / activeFloor.quests.length * 100
+                        : 0
+                    }%`
+                  }}
+                />
               </div>
-
-              {storyStatus === 'loading' && (
-                <p className="intro">{t.loading}</p>
-              )}
 
               <div className="tasks">
-                {tasks.map((id, i) => (
-                  <button
-                    className={`task ${done.includes(id) ? 'completed' : ''}`}
-                    key={id}
-                    onClick={() => void toggleTask(id)}
-                    disabled={progressLoading || done.includes(id)}
-                  >
-                    <span className="check">
-                      {done.includes(id)
-                        ? <Check size={15} />
-                        : String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span>{taskNames[i]}</span>
-                    <ChevronRight size={16} />
-                  </button>
-                ))}
+                {(activeFloor?.quests ?? []).map((quest, index) => {
+                  const isDone = completed.includes(quest.slug)
+
+                  return (
+                    <button
+                      key={quest.slug}
+                      className={`task ${isDone ? 'completed' : ''}`}
+                      onClick={() => !isDone && openQuest(quest)}
+                      disabled={isDone}
+                    >
+                      <span className="check">
+                        {isDone
+                          ? <Check size={15} />
+                          : String(index + 1).padStart(2, '0')}
+                      </span>
+
+                      <span>
+                        <b>{quest.title}</b>
+                        <small className="task-description">
+                          {quest.description}
+                        </small>
+                      </span>
+
+                      {isDone
+                        ? <Check size={16} />
+                        : <ChevronRight size={16} />}
+                    </button>
+                  )
+                })}
               </div>
-
-              {remoteTasks.length > 0 && (
-                <div className="note">
-                  <span className="note-icon">i</span>
-                  <p>{remoteTasks[0]?.description}</p>
-                </div>
-              )}
-
-              {storyStatus === 'error' && (
-                <div className="note">
-                  <span className="note-icon">!</span>
-                  <p>{t.loadError}</p>
-                </div>
-              )}
-
-              <div className="note">
-                <span className="note-icon">!</span>
-                <p>
-                  {lang === 'ru'
-                    ? 'Некоторые решения изменят то, что произойдёт на следующих этажах.'
-                    : 'Some choices will change what happens on later floors.'}
-                </p>
-              </div>
-
-              <div className="divider" />
-
-              <small className="section-label">
-                {t.choiceTitle.toUpperCase()}
-              </small>
-
-              <p className="dialogue">{t.dialogue}</p>
-
-              {!choice ? (
-                <div className="choices">
-                  <button onClick={() => void selectStoryChoice('trust')} disabled={progressLoading}>
-                    {t.trust}
-                    <ChevronRight size={16} />
-                  </button>
-                  <button onClick={() => void selectStoryChoice('hide')} disabled={progressLoading}>
-                    {t.hide}
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              ) : (
-                <div className="result">
-                  <Sparkles size={17} />
-                  <p>
-                    {choice === 'trust' ? t.trustResult : t.hideResult}
-                  </p>
-                </div>
-              )}
-
-              {done.length === 3 && (
-                <button className="primary" onClick={() => setTab('floors')}>
-                  {t.next}
-                  <ChevronRight size={17} />
-                </button>
-              )}
             </>
           )}
 
@@ -614,13 +794,16 @@ export default function App() {
             <>
               <div className="eyebrow">PERSONAL NOTES</div>
               <h2>{t.journal}</h2>
-              <p className="intro">
-                {choice
-                  ? (choice === 'trust' ? t.trustResult : t.hideResult)
-                  : (lang === 'ru'
-                    ? 'Пока здесь пусто. Ваши решения и найденные улики будут записываться сюда.'
-                    : 'Nothing here yet. Your choices and discovered clues will be recorded here.')}
-              </p>
+
+              {completed.length === 0
+                ? <p className="intro">{t.empty}</p>
+                : completed.map(id => (
+                    <div className="item-card" key={id}>
+                      <BookOpen size={18} />
+                      <span>{id}</span>
+                      <Check size={15} />
+                    </div>
+                  ))}
             </>
           )}
 
@@ -628,15 +811,7 @@ export default function App() {
             <>
               <div className="eyebrow">ITEMS FOUND</div>
               <h2>{t.inventory}</h2>
-              <div className="item-card">
-                <span className="key-icon">⚿</span>
-                <div>
-                  <b>{lang === 'ru' ? 'Старый ключ' : 'Old key'}</b>
-                  <small>
-                    {lang === 'ru' ? 'Без номера комнаты' : 'No room number'}
-                  </small>
-                </div>
-              </div>
+              <p className="intro">{t.empty}</p>
             </>
           )}
 
@@ -646,22 +821,32 @@ export default function App() {
               <h2>{t.floors}</h2>
 
               <div className="floor-list">
-                {Array.from({ length: 13 }, (_, i) => (
-                  <div
-                    className={`floor-row ${i === 0 ? 'current' : ''}`}
-                    key={i}
-                  >
-                    <b>{String(i + 1).padStart(2, '0')}</b>
-                    <span>
-                      {i === 0
-                        ? (lang === 'ru' ? 'Регистрация' : 'Check-in')
-                        : `${t.locked} ${String(i + 1).padStart(2, '0')}`}
-                    </span>
-                    {i === 0
-                      ? <span className="open-tag">OPEN</span>
-                      : <LockKeyhole size={15} />}
-                  </div>
-                ))}
+                {Array.from({ length: 13 }, (_, index) => {
+                  const id = index + 1
+                  const floor = floors.find(item => item.id === id)
+                  const unlocked = id <= currentFloor
+
+                  return (
+                    <button
+                      key={id}
+                      className={`floor-row ${id === currentFloor ? 'current' : ''}`}
+                      disabled={!unlocked}
+                      onClick={() => {
+                        if (unlocked) {
+                          setCurrentFloor(id)
+                          setTab('story')
+                        }
+                      }}
+                    >
+                      <b>{String(id).padStart(2, '0')}</b>
+                      <span>{floor?.title ?? t.locked}</span>
+
+                      {unlocked
+                        ? <span className="open-tag">{t.open}</span>
+                        : <LockKeyhole size={15} />}
+                    </button>
+                  )
+                })}
               </div>
             </>
           )}
@@ -670,21 +855,47 @@ export default function App() {
 
       <footer>
         <span className="status-dot" />
-        {storyStatus === 'loaded'
-          ? t.loaded
-          : storyStatus === 'error'
-            ? t.loadError
-            : isSupabaseConfigured
-              ? t.connected
-              : t.demo}
+        {isSupabaseConfigured ? 'SUPABASE · CLOUD SAVE' : 'LOCAL PREVIEW'}
         <span> · </span>
-        {telegram ? 'TELEGRAM WEB APP' : 'WEB PREVIEW'}
+        {telegram ? 'TELEGRAM WEB APP' : 'WEB GAME'}
       </footer>
 
-      <div className="bottom">
-        <button onClick={reset}>{t.reset}</button>
-        <span>{t.footer}</span>
-      </div>
+      <AnimatePresence>
+        {activeQuest && (
+          <motion.div
+            className="minigame-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.section
+              className="minigame-panel"
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 18, opacity: 0 }}
+            >
+              <div className="minigame-top">
+                <span className="eyebrow">
+                  CASE FILE · {String(currentFloor).padStart(2, '0')}
+                </span>
+
+                <button
+                  className="icon-button"
+                  onClick={closeQuest}
+                  aria-label="Close"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <h1>{activeQuest.title}</h1>
+              <p className="quest-description">{activeQuest.description}</p>
+
+              {renderMiniGame()}
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   )
 }
