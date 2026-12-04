@@ -51,7 +51,7 @@ const copy = {
     reset: 'Сбросить демо',
     demo: 'Демо-режим',
     connected: 'Supabase настроен',
-    footer: 'Прототип первой главы · Прогресс пока локальный',
+    footer: 'Глава первая · Прогресс аккаунта синхронизируется с сервером',
     loading: 'Загружаем задания из Supabase…',
     loaded: 'Задания загружены из Supabase',
     loadError: 'Не удалось загрузить задания — показана демо-версия',
@@ -59,7 +59,9 @@ const copy = {
     signOut: 'Выйти',
     signedIn: 'Вы вошли как',
     authUnavailable: 'Авторизация пока недоступна.',
-    authError: 'Не удалось выполнить вход. Попробуйте ещё раз.'
+    authError: 'Не удалось выполнить вход. Попробуйте ещё раз.',
+    progressError: 'Не удалось сохранить прогресс. Проверьте соединение и попробуйте снова.',
+    resetBlocked: 'Сброс демо недоступен для аккаунта: серверный прогресс защищён.'
   },
   en: {
     title: 'The 13th Floor Does Not Exist',
@@ -86,7 +88,7 @@ const copy = {
     reset: 'Reset demo',
     demo: 'Demo mode',
     connected: 'Supabase configured',
-    footer: 'Chapter one prototype · Progress is local for now',
+    footer: 'Chapter one · Account progress syncs with the server',
     loading: 'Loading quests from Supabase…',
     loaded: 'Quests loaded from Supabase',
     loadError: 'Could not load quests — showing demo content',
@@ -94,11 +96,13 @@ const copy = {
     signOut: 'Sign out',
     signedIn: 'Signed in as',
     authUnavailable: 'Sign-in is not available yet.',
-    authError: 'Could not sign in. Please try again.'
+    authError: 'Could not sign in. Please try again.',
+    progressError: 'Could not save progress. Check your connection and try again.',
+    resetBlocked: 'Demo reset is disabled for accounts to protect server progress.'
   }
 }
 
-const tasks = ['clue1', 'clue2', 'clue3'] as const
+const tasks = ['inspect-reception', 'talk-to-clerk', 'find-elevator-page'] as const
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('ru')
@@ -107,9 +111,15 @@ export default function App() {
     () => localStorage.getItem('thirteen-choice') as Choice | null
   )
 
-  const [done, setDone] = useState<string[]>(
-    () => JSON.parse(localStorage.getItem('thirteen-tasks') || '[]')
-  )
+  const [done, setDone] = useState<string[]>(() => {
+    const saved = JSON.parse(localStorage.getItem('thirteen-tasks') || '[]') as string[]
+    const legacy: Record<string, string> = {
+      clue1: 'inspect-reception',
+      clue2: 'talk-to-clerk',
+      clue3: 'find-elevator-page'
+    }
+    return saved.map(id => legacy[id] || id).filter(id => tasks.includes(id as typeof tasks[number]))
+  })
 
   const [tab, setTab] = useState<'story' | 'journal' | 'inventory' | 'floors'>('story')
   const [remoteTasks, setRemoteTasks] = useState<RemoteTask[]>([])
@@ -120,6 +130,7 @@ export default function App() {
   const [authUser, setAuthUser] = useState<any>(null)
   const [authLoading, setAuthLoading] = useState(false)
   const [authMessage, setAuthMessage] = useState('')
+  const [progressLoading, setProgressLoading] = useState(false)
 
   const t = copy[lang]
 
@@ -195,15 +206,14 @@ export default function App() {
     }
   }
 
+  // Локальное сохранение используется только без авторизации
   useEffect(() => {
-    localStorage.setItem('thirteen-tasks', JSON.stringify(done))
-  }, [done])
+    if (!authUser) localStorage.setItem('thirteen-tasks', JSON.stringify(done))
+  }, [done, authUser])
 
   useEffect(() => {
-    if (choice) {
-      localStorage.setItem('thirteen-choice', choice)
-    }
-  }, [choice])
+    if (!authUser && choice) localStorage.setItem('thirteen-choice', choice)
+  }, [choice, authUser])
 
   // Загружаем задания первого этажа из Supabase
   useEffect(() => {
@@ -257,23 +267,150 @@ export default function App() {
     }
   }, [lang])
 
-  const toggleTask = (id: string) => {
-    setDone(old =>
-      old.includes(id)
-        ? old.filter(x => x !== id)
-        : [...old, id]
-    )
+  // Загружаем серверный прогресс после восстановления авторизации
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadPlayerProgress() {
+      if (!supabase || !authUser) return
+      setProgressLoading(true)
+
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+
+        const token = sessionData.session?.access_token
+        if (!token) return
+
+        const { data, error } = await supabase.functions.invoke('game-progress', {
+          body: { action: 'load', floorId: 1 },
+          headers: { Authorization: `Bearer ${token}` }
+        })
+
+        if (error) throw error
+        if (data?.error) throw new Error(data.error)
+        if (cancelled) return
+
+        const completed = (data?.quests ?? [])
+          .filter((row: any) => row.status === 'completed')
+          .map((row: any) => {
+            const relation = Array.isArray(row.quests) ? row.quests[0] : row.quests
+            return relation?.slug
+          })
+          .filter((slug: unknown): slug is string => typeof slug === 'string')
+
+        setDone(completed)
+
+        const savedSlug = data?.progress?.story_state?.floor_1_choice
+        const joinedChoice = (data?.choices ?? [])
+          .map((row: any) => Array.isArray(row.story_choices) ? row.story_choices[0] : row.story_choices)
+          .find((item: any) => item?.slug === savedSlug)?.slug
+
+        const choiceSlug = savedSlug || joinedChoice
+        setChoice(choiceSlug === 'ask-clerk' ? 'trust' : choiceSlug === 'stay-silent' ? 'hide' : null)
+        setAuthMessage('')
+      } catch (error) {
+        console.error('Could not load player progress:', error)
+        if (!cancelled) setAuthMessage(t.progressError)
+      } finally {
+        if (!cancelled) setProgressLoading(false)
+      }
+    }
+
+    void loadPlayerProgress()
+    return () => { cancelled = true }
+  }, [authUser])
+
+  // Сохраняем выполнение задания на сервере
+  const toggleTask = async (id: string) => {
+    if (done.includes(id) || progressLoading) return
+
+    if (authUser && supabase) {
+      setProgressLoading(true)
+
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+
+        const token = sessionData.session?.access_token
+        if (!token) throw new Error('No active session')
+
+        const { data, error } = await supabase.functions.invoke('game-progress', {
+          body: { action: 'complete_quest', floorId: 1, questSlug: id },
+          headers: { Authorization: `Bearer ${token}` }
+        })
+
+        if (error) throw error
+        if (data?.error) throw new Error(data.error)
+
+        setDone(old => old.includes(id) ? old : [...old, id])
+        setAuthMessage('')
+      } catch (error) {
+        console.error('Could not save quest:', error)
+        setAuthMessage(t.progressError)
+      } finally {
+        setProgressLoading(false)
+      }
+
+      return
+    }
+
+    setDone(old => old.includes(id) ? old : [...old, id])
+  }
+
+  // Сохраняем сюжетный выбор на сервере
+  const selectStoryChoice = async (value: Choice) => {
+    if (progressLoading) return
+
+    if (authUser && supabase) {
+      setProgressLoading(true)
+
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+
+        const token = sessionData.session?.access_token
+        if (!token) throw new Error('No active session')
+
+        const choiceSlug = value === 'trust' ? 'ask-clerk' : 'stay-silent'
+
+        const { data, error } = await supabase.functions.invoke('game-progress', {
+          body: { action: 'choose_story', floorId: 1, choiceSlug },
+          headers: { Authorization: `Bearer ${token}` }
+        })
+
+        if (error) throw error
+        if (data?.error) throw new Error(data.error)
+
+        setChoice(value)
+        setAuthMessage('')
+      } catch (error) {
+        console.error('Could not save story choice:', error)
+        setAuthMessage(t.progressError)
+      } finally {
+        setProgressLoading(false)
+      }
+
+      return
+    }
+
+    setChoice(value)
   }
 
   const reset = () => {
+    if (authUser) {
+      setAuthMessage(t.resetBlocked)
+      return
+    }
+
     setDone([])
     setChoice(null)
     localStorage.removeItem('thirteen-tasks')
     localStorage.removeItem('thirteen-choice')
   }
 
-  const taskNames = tasks.map(
-    (id, i) => remoteTasks[i]?.title || t[id]
+  const taskNames = tasks.map((id, i) =>
+    remoteTasks.find(task => task.slug === id)?.title || [t.clue1, t.clue2, t.clue3][i]
   )
 
   return (
@@ -399,7 +536,8 @@ export default function App() {
                   <button
                     className={`task ${done.includes(id) ? 'completed' : ''}`}
                     key={id}
-                    onClick={() => toggleTask(id)}
+                    onClick={() => void toggleTask(id)}
+                    disabled={progressLoading || done.includes(id)}
                   >
                     <span className="check">
                       {done.includes(id)
@@ -445,11 +583,11 @@ export default function App() {
 
               {!choice ? (
                 <div className="choices">
-                  <button onClick={() => setChoice('trust')}>
+                  <button onClick={() => void selectStoryChoice('trust')} disabled={progressLoading}>
                     {t.trust}
                     <ChevronRight size={16} />
                   </button>
-                  <button onClick={() => setChoice('hide')}>
+                  <button onClick={() => void selectStoryChoice('hide')} disabled={progressLoading}>
                     {t.hide}
                     <ChevronRight size={16} />
                   </button>
