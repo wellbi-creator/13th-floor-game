@@ -1074,3 +1074,59 @@ button:disabled {
     transition-duration: .01ms !important;
   }
 }
+/* ===== QUEST STATUS COLORS ===== */
+
+/* Успешно пройденное задание */
+.hotspot.status-completed .hotspot-ring {
+  border-color: #83b77a;
+  background: rgba(48, 105, 55, .28);
+  box-shadow: 0 0 18px rgba(104, 190, 112, .42);
+  animation: none;
+}
+
+.hotspot.status-completed .hotspot-ring::before,
+.hotspot.status-completed .hotspot-ring::after {
+  border-color: rgba(131, 183, 122, .65);
+}
+
+.hotspot.status-completed .hotspot-label {
+  color: #a9d69f;
+}
+
+/* Задание с неправильным ответом */
+.hotspot.status-failed .hotspot-ring {
+  border-color: #c65d58;
+  background: rgba(123, 35, 35, .3);
+  box-shadow: 0 0 18px rgba(198, 83, 78, .42);
+  animation: none;
+}
+
+.hotspot.status-failed .hotspot-ring::before,
+.hotspot.status-failed .hotspot-ring::after {
+  border-color: rgba(198, 93, 88, .6);
+}
+
+.hotspot.status-failed .hotspot-label {
+  color: #e59b94;
+}
+
+/* Идеальное центрирование цифры 13 */
+.game-mark {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
+}
+
+/* Кнопка настроек — только шестерёнка */
+.title-settings {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  align-self: center;
+  border: 1px solid rgba(185,154,101,.3);
+  border-radius: 50%;
+  color: var(--gold-light);
+  background: rgba(255,255,255,.025);
+}
