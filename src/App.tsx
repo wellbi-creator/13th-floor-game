@@ -471,6 +471,54 @@ const miniGames: Record<string, MiniGame> = {
     promptEn: 'The echo repeats: "I am locked on the floor that does not exist." Enter the number of this floor.',
     answerType: 'text',
     maxLength: 2
+  }  },
+
+  // ЭТАЖ 11 — ПАЛАТА №13
+  'inspect-patient-chart': {
+    titleRu: 'Медицинская карта',
+    titleEn: 'The Patient File',
+    promptRu: 'В карте пациента №13 есть три записи. Одна из них невозможна. Чего не хватает в карте?',
+    promptEn: 'Patient 13’s file contains three entries. One detail is impossible. What is missing from the file?',
+    answerType: 'single',
+    options: [
+      { id: 'NO-NAME', ru: 'Имени пациента', en: 'The patient’s name' },
+      { id: 'DATE', ru: 'Даты рождения', en: 'Date of birth' },
+      { id: 'DIAGNOSIS', ru: 'Диагноза', en: 'Diagnosis' }
+    ]
+  },
+
+  'reconstruct-heartbeat': {
+    titleRu: 'Последний пульс',
+    titleEn: 'The Last Heartbeat',
+    promptRu: 'Монитор сохранил четыре сигнала. Восстановите последовательность: длинный, короткий, короткий, длинный.',
+    promptEn: 'The monitor saved four signals. Restore the sequence: long, short, short, long.',
+    answerType: 'order',
+    options: [
+      { id: 'LONG', ru: 'Длинный сигнал', en: 'Long signal' },
+      { id: 'SHORT', ru: 'Короткий сигнал', en: 'Short signal' }
+    ]
+  },
+
+  'identify-patient-photo': {
+    titleRu: 'Фотография пациента',
+    titleEn: 'The Patient Photograph',
+    promptRu: 'На фотографии лицо пациента закрыто отражением. Что на самом деле показывает снимок?',
+    promptEn: 'A reflection covers the patient’s face. What does the photograph really show?',
+    answerType: 'single',
+    options: [
+      { id: 'MIRROR', ru: 'Ваше лицо в отражении', en: 'Your face in the reflection' },
+      { id: 'DOCTOR', ru: 'Лицо врача', en: 'The doctor’s face' },
+      { id: 'EMPTY', ru: 'Пустую кровать', en: 'An empty bed' }
+    ]
+  },
+
+  'open-ward-thirteen': {
+    titleRu: 'Дверь палаты №13',
+    titleEn: 'The Door to Ward 13',
+    promptRu: 'Замок требует назвать того, кто записан пациентом в медицинской карте. Введите ответ.',
+    promptEn: 'The lock asks for the name of the person registered as the patient. Enter the answer.',
+    answerType: 'text',
+    maxLength: 20
   }
 }
 
