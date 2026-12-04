@@ -187,6 +187,7 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'clock', ru: 'Остановившиеся часы', en: 'Stopped clock' }
     ]
   },
+
   'stair-wet-tracks': {
     titleRu: 'Следы на площадке',
     titleEn: 'Footprints on the Landing',
@@ -233,8 +234,7 @@ const miniGames: Record<string, MiniGame> = {
     promptEn: 'Enter the code: first the floor number, then the number the hotel is trying to hide.',
     answerType: 'text',
     maxLength: 4
-  },
-
+  }
 }
 
 const words = {
@@ -528,7 +528,6 @@ export default function App() {
     openQuest(quest)
   }
 
-  // Исправлено: в задании «Шёпот» разрешены повторные нажатия.
   const toggleOption = (id: string, game: MiniGame) => {
     setResult(null)
     setResultMessage('')
@@ -564,14 +563,11 @@ export default function App() {
 
     if (
       game.answerType === 'order' &&
-      activeQuest.slug === 'follow-the-whisper' &&
       sequence.length !== 3
     ) {
       return
     }
 
-    // Сервер ожидает для первой мини-игры именно этот порядок:
-    // key|ledger|photo
     const submitted = activeQuest.slug === 'inspect-reception'
       ? ['key', 'ledger', 'photo']
           .filter(id => selected.includes(id))
@@ -617,7 +613,6 @@ export default function App() {
       setResult('success')
       setResultMessage(t.success)
 
-      // Убираем красный статус после успешного прохождения.
       setFailed(old => {
         const next = old.filter(slug => slug !== activeQuest.slug)
         localStorage.setItem('thirteen-failed', JSON.stringify(next))
@@ -641,7 +636,6 @@ export default function App() {
     } catch (error) {
       console.error('Minigame submission failed:', error)
 
-      // Запоминаем неудачную попытку, чтобы подсветить задание красным.
       setFailed(old => {
         const next = old.includes(activeQuest.slug)
           ? old
@@ -699,7 +693,6 @@ export default function App() {
         <div className="mini-options">
           {options.map((option, index) => {
             const isSelected = active.includes(option.id)
-            // lastIndexOf нужен, чтобы повторное «Налево» показывало третий шаг.
             const order = sequence.lastIndexOf(option.id)
 
             return (
@@ -764,8 +757,8 @@ export default function App() {
                 : game.answerType === 'multi'
                   ? selected.length !== 3
                   : game.answerType === 'order'
-                    ? active.length !== 3
-                    : active.length === 0)
+                    ? sequence.length !== 3
+                    : selected.length === 0)
             }
           >
             {busy ? t.checking : t.submit}
@@ -797,7 +790,6 @@ export default function App() {
 
   return (
     <main className="game-shell">
-
       {!gameStarted ? (
         <motion.section
           className="title-screen"
@@ -978,6 +970,50 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('find-the-original-guestbook')}`} onClick={() => openBySlug('find-the-original-guestbook')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'СТАРЫЙ ЖУРНАЛ' : 'GUESTBOOK'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 4 && (
+              <div className="scene-hotspots">
+                <button
+                  className={`hotspot map-hotspot${questStatusClass('stair-wet-tracks')}`}
+                  onClick={() => openBySlug('stair-wet-tracks')}
+                >
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">
+                    {lang === 'ru' ? 'МОКРЫЕ СЛЕДЫ' : 'WET FOOTPRINTS'}
+                  </span>
+                </button>
+
+                <button
+                  className={`hotspot room1313-hotspot${questStatusClass('inspect-fire-plan')}`}
+                  onClick={() => openBySlug('inspect-fire-plan')}
+                >
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">
+                    {lang === 'ru' ? 'ПОЖАРНАЯ СХЕМА' : 'FIRE PLAN'}
+                  </span>
+                </button>
+
+                <button
+                  className={`hotspot diary-hotspot${questStatusClass('follow-stair-echo')}`}
+                  onClick={() => openBySlug('follow-stair-echo')}
+                >
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">
+                    {lang === 'ru' ? 'ШУМ ШАГОВ' : 'FOOTSTEPS'}
+                  </span>
+                </button>
+
+                <button
+                  className={`hotspot book-hotspot${questStatusClass('open-unmarked-door')}`}
+                  onClick={() => openBySlug('open-unmarked-door')}
+                >
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">
+                    {lang === 'ru' ? 'ДВЕРЬ БЕЗ НОМЕРА' : 'UNMARKED DOOR'}
+                  </span>
                 </button>
               </div>
             )}
