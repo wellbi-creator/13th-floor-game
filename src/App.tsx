@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -516,6 +515,52 @@ const miniGames: Record<string, MiniGame> = {
     promptEn: 'The lock asks for the name of the person registered as the patient. Enter PLAYER.',
     answerType: 'text',
     maxLength: 20
+  },
+
+  // ЭТАЖ 12 — ПОСЛЕДНЯЯ СМЕНА
+  'inspect-final-shift-log': {
+    titleRu: 'Журнал последней смены',
+    titleEn: 'The Last Shift Log',
+    promptRu: 'В журнале три записи. Одна датирована завтрашним днём. Найдите её — и выясните, что в ней написано.',
+    promptEn: 'The log contains three entries. One is dated tomorrow. Find it and discover what it says.',
+    answerType: 'single',
+    options: [
+      { id: 'YESTERDAY', ru: 'Вчера — Дежурный сдал ключи.', en: 'Yesterday — The guard handed in his keys.' },
+      { id: 'TOMORROW', ru: 'Завтра — Дежурный так и не покинул пост.', en: 'Tomorrow — The guard never left his post.' },
+      { id: 'TODAY', ru: 'Сегодня — Смена началась в 23:00.', en: 'Today — The shift began at 11:00 PM.' }
+    ]
+  },
+  'restore-power-sequence': {
+    titleRu: 'Система питания',
+    titleEn: 'Power System',
+    promptRu: 'Лифт обесточен. На схеме указана последовательность восстановления: генератор, щитовая, лифт. Повторите её.',
+    promptEn: 'The elevator has no power. The diagram shows the restoration sequence: generator, switchboard, elevator. Repeat it.',
+    answerType: 'order',
+    options: [
+      { id: 'GENERATOR', ru: 'Генератор', en: 'Generator' },
+      { id: 'SWITCHBOARD', ru: 'Электрощитовая', en: 'Switchboard' },
+      { id: 'ELEVATOR', ru: 'Лифт', en: 'Elevator' }
+    ]
+  },
+  'identify-night-guard': {
+    titleRu: 'Кто дежурил ночью?',
+    titleEn: 'Who Was on Night Duty?',
+    promptRu: 'На экране камеры виден силуэт за стойкой охраны. Сравните запись с фотографиями сотрудников. Кто находился на посту?',
+    promptEn: 'A silhouette appears behind the security desk on the camera footage. Compare it with the staff photographs. Who was on duty?',
+    answerType: 'single',
+    options: [
+      { id: 'GUARD', ru: 'Ночной охранник', en: 'The night guard' },
+      { id: 'CLERK', ru: 'Администратор отеля', en: 'The hotel clerk' },
+      { id: 'PLAYER', ru: 'Вы сами', en: 'You' }
+    ]
+  },
+  'unlock-thirteenth-elevator': {
+    titleRu: 'Лифт на тринадцатый',
+    titleEn: 'The Elevator to the Thirteenth',
+    promptRu: 'На панели два числа: номер этажа, на котором вы стоите, и номер этажа, которого не существует. Введите их подряд.',
+    promptEn: 'The panel shows two numbers: the floor you are standing on, and the floor that does not exist. Enter them one after another.',
+    answerType: 'text',
+    maxLength: 4
   }
 }
 
@@ -1412,6 +1457,27 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('open-ward-thirteen')}`} onClick={() => openBySlug('open-ward-thirteen')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ПАЛАТА №13' : 'WARD 13'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 12 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-final-shift-log')}`} onClick={() => openBySlug('inspect-final-shift-log')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ СМЕНЫ' : 'SHIFT LOG'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('restore-power-sequence')}`} onClick={() => openBySlug('restore-power-sequence')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'СИСТЕМА ПИТАНИЯ' : 'POWER SYSTEM'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('identify-night-guard')}`} onClick={() => openBySlug('identify-night-guard')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'МОНИТОР ОХРАНЫ' : 'SECURITY MONITOR'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('unlock-thirteenth-elevator')}`} onClick={() => openBySlug('unlock-thirteenth-elevator')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ПАНЕЛЬ ЛИФТА' : 'ELEVATOR PANEL'}</span>
                 </button>
               </div>
             )}
