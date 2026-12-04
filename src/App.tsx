@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -479,6 +480,7 @@ export default function App() {
     openQuest(quest)
   }
 
+  // Исправлено: в задании «Шёпот» разрешены повторные нажатия.
   const toggleOption = (id: string, game: MiniGame) => {
     setResult(null)
     setResultMessage('')
@@ -488,7 +490,13 @@ export default function App() {
         ? old.filter(item => item !== id)
         : [...old, id])
     } else if (game.answerType === 'order') {
-      setSequence(old => old.includes(id) ? old : [...old, id])
+      setSequence(old => {
+        if (activeQuest?.slug === 'follow-the-whisper') {
+          return [...old, id]
+        }
+
+        return old.includes(id) ? old : [...old, id]
+      })
     } else {
       setSelected([id])
     }
@@ -503,6 +511,14 @@ export default function App() {
     if (game.answerType === 'multi' && selected.length !== 3) {
       setResult('wrong')
       setResultMessage(t.selectThree)
+      return
+    }
+
+    if (
+      game.answerType === 'order' &&
+      activeQuest.slug === 'follow-the-whisper' &&
+      sequence.length !== 3
+    ) {
       return
     }
 
@@ -635,14 +651,19 @@ export default function App() {
         <div className="mini-options">
           {options.map((option, index) => {
             const isSelected = active.includes(option.id)
-            const order = sequence.indexOf(option.id)
+            // lastIndexOf нужен, чтобы повторное «Налево» показывало третий шаг.
+            const order = sequence.lastIndexOf(option.id)
 
             return (
               <button
                 key={option.id}
                 className={`mini-option ${isSelected ? 'selected' : ''}`}
                 onClick={() => toggleOption(option.id, game)}
-                disabled={game.answerType === 'order' && isSelected}
+                disabled={
+                  game.answerType === 'order' &&
+                  isSelected &&
+                  activeQuest.slug !== 'follow-the-whisper'
+                }
               >
                 <span className="mini-number">
                   {game.answerType === 'order' && isSelected
@@ -694,7 +715,9 @@ export default function App() {
                 ? !answer.trim()
                 : game.answerType === 'multi'
                   ? selected.length !== 3
-                  : active.length === 0)
+                  : game.answerType === 'order'
+                    ? active.length !== 3
+                    : active.length === 0)
             }
           >
             {busy ? t.checking : t.submit}
