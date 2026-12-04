@@ -341,8 +341,54 @@ const miniGames: Record<string, MiniGame> = {
   'disable-observation-system': {
     titleRu: 'Отключить наблюдение',
     titleEn: 'Disable the Surveillance System',
-    promptRu: 'Терминал требует код доступа. Подсказка спрятана на старой табличке дежурного: номер комнаты, которой нет на плане. Введите четырёхзначный код.',
-    promptEn: 'The terminal requires an access code. The clue is on the old guard’s nameplate: the number of a room missing from the map. Enter the four-digit code.',
+    promptRu: 'В журнале охраны отмечено: наблюдателя впервые заметили на 7-м этаже. Номер скрытой двери из старой схемы — 13. Соедините числа в указанном порядке: сначала этаж, затем номер двери.',
+    promptEn: 'The security log says the observer was first seen on floor 7. The hidden door number from the old map is 13. Combine the numbers in this order: floor first, then door number.',
+    answerType: 'text',
+    maxLength: 4
+  },
+
+  // ЭТАЖ 8 — СЛУЖЕБНЫЙ ЭТАЖ
+  'inspect-staff-roster': {
+    titleRu: 'Табель сотрудников',
+    titleEn: 'Staff Roster',
+    promptRu: 'На стене висит табель ночной смены. Среди сотрудников есть человек, который не должен здесь работать. Найдите запись с вашим именем.',
+    promptEn: 'A night-shift roster hangs on the wall. One of the listed employees should not be working here. Find the entry with your name.',
+    answerType: 'single',
+    options: [
+      { id: 'GUARD', ru: 'Иван Петров — охранник', en: 'Ivan Petrov — Security Guard' },
+      { id: 'PLAYER', ru: 'Ваша фамилия — ночной сотрудник', en: 'Your surname — Night Employee' },
+      { id: 'CLEANER', ru: 'Мария Волкова — уборщица', en: 'Maria Volkova — Cleaner' }
+    ]
+  },
+  'reconstruct-night-round': {
+    titleRu: 'Ночной обход',
+    titleEn: 'The Night Round',
+    promptRu: 'В журнале дежурного перемешаны три события. Восстановите последовательность: отметка о начале смены, отключение электричества, звонок из подвала.',
+    promptEn: 'Three events in the duty log have been mixed up. Restore the sequence: shift check-in, power failure, call from the basement.',
+    answerType: 'order',
+    options: [
+      { id: 'CLOCK-IN', ru: '23:00 — Дежурный отметил начало смены', en: '11:00 PM — The guard checked in' },
+      { id: 'POWER-FAILURE', ru: '23:17 — На этаже погас свет', en: '11:17 PM — The floor lost power' },
+      { id: 'BASEMENT-CALL', ru: '23:19 — Поступил звонок из подвала', en: '11:19 PM — A call came from the basement' }
+    ]
+  },
+  'trace-service-elevator': {
+    titleRu: 'Служебный лифт',
+    titleEn: 'Service Elevator',
+    promptRu: 'На плане служебных помещений отмечены прачечная, кладовая и кухня. Только одно помещение соединено с шахтой старого грузового лифта. Какое?',
+    promptEn: 'The staff floor plan shows the laundry, storage room and kitchen. Only one room connects to the old freight elevator shaft. Which one?',
+    answerType: 'single',
+    options: [
+      { id: 'KITCHEN', ru: 'Кухня', en: 'Kitchen' },
+      { id: 'STORAGE', ru: 'Кладовая', en: 'Storage room' },
+      { id: 'LAUNDRY', ru: 'Прачечная', en: 'Laundry room' }
+    ]
+  },
+  'open-staff-locker': {
+    titleRu: 'Шкафчик ночного сотрудника',
+    titleEn: 'Night Employee Locker',
+    promptRu: 'На дверце шкафчика выцарапано: «Время последнего звонка из подвала». Посмотрите на журнал ночного обхода и введите четыре цифры времени.',
+    promptEn: 'The locker door is scratched with the words: "Time of the last call from the basement." Check the night-round log and enter the four digits of the time.',
     answerType: 'text',
     maxLength: 4
   }
@@ -1123,6 +1169,27 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('disable-observation-system')}`} onClick={() => openBySlug('disable-observation-system')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ТЕРМИНАЛ' : 'TERMINAL'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 8 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-staff-roster')}`} onClick={() => openBySlug('inspect-staff-roster')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ТАБЕЛЬ' : 'ROSTER'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-night-round')}`} onClick={() => openBySlug('reconstruct-night-round')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ СМЕНЫ' : 'SHIFT LOG'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('trace-service-elevator')}`} onClick={() => openBySlug('trace-service-elevator')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ПЛАН ПОМЕЩЕНИЙ' : 'FLOOR PLAN'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('open-staff-locker')}`} onClick={() => openBySlug('open-staff-locker')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ШКАФЧИК' : 'LOCKER'}</span>
                 </button>
               </div>
             )}
