@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -298,6 +297,52 @@ const miniGames: Record<string, MiniGame> = {
     titleEn: 'Tomorrow’s Room',
     promptRu: 'Все часы на этаже показывают одно и то же время. Введите его.',
     promptEn: 'Every clock on this floor shows the same time. Enter it.',
+    answerType: 'text',
+    maxLength: 4
+  },
+
+  // ЭТАЖ 7 — ПАЛАТА НАБЛЮДЕНИЯ
+  'inspect-observation-monitors': {
+    titleRu: 'Экраны наблюдения',
+    titleEn: 'Observation Monitors',
+    promptRu: 'На четырёх мониторах показаны разные коридоры. Найдите экран, на котором время остановилось, хотя изображение продолжает двигаться.',
+    promptEn: 'Four monitors show different corridors. Find the screen where time has stopped, even though the image keeps moving.',
+    answerType: 'single',
+    options: [
+      { id: 'LOBBY', ru: 'Камера в холле — 23:17', en: 'Lobby camera — 23:17' },
+      { id: 'CORRIDOR-13', ru: 'Камера коридора 13 — 00:00', en: 'Corridor 13 camera — 00:00' },
+      { id: 'STAIRS', ru: 'Камера лестницы — 23:19', en: 'Stairwell camera — 23:19' }
+    ]
+  },
+  'reconstruct-night-shift': {
+    titleRu: 'Последняя смена',
+    titleEn: 'The Last Shift',
+    promptRu: 'В журнале охраны перепутаны три события. Восстановите порядок: прибытие гостя, отключение камеры, открытие двери наблюдательной.',
+    promptEn: 'Three events in the security log are out of order. Restore them: guest arrival, camera shutdown, observation room door opening.',
+    answerType: 'order',
+    options: [
+      { id: 'ARRIVAL', ru: 'Гость появился у входа', en: 'The guest appeared at the entrance' },
+      { id: 'CAMERA-OFF', ru: 'Камера коридора отключилась', en: 'The corridor camera went offline' },
+      { id: 'DOOR-OPEN', ru: 'Дверь наблюдательной открылась', en: 'The observation room door opened' }
+    ]
+  },
+  'identify-the-observer': {
+    titleRu: 'Тот, кто смотрит',
+    titleEn: 'The One Watching',
+    promptRu: 'На старом снимке из архива есть человек, которого не должно быть в комнате наблюдения. Силуэт и одежда кажутся знакомыми. Кто это?',
+    promptEn: 'An old archived photograph shows someone who should not be in the observation room. The silhouette and clothes look familiar. Who is it?',
+    answerType: 'single',
+    options: [
+      { id: 'GUARD', ru: 'Ночной охранник', en: 'The night guard' },
+      { id: 'CLERK', ru: 'Администратор отеля', en: 'The hotel clerk' },
+      { id: 'PLAYER', ru: 'Вы сами', en: 'You' }
+    ]
+  },
+  'disable-observation-system': {
+    titleRu: 'Отключить наблюдение',
+    titleEn: 'Disable the Surveillance System',
+    promptRu: 'Терминал требует код доступа. Подсказка спрятана на старой табличке дежурного: номер комнаты, которой нет на плане. Введите четырёхзначный код.',
+    promptEn: 'The terminal requires an access code. The clue is on the old guard’s nameplate: the number of a room missing from the map. Enter the four-digit code.',
     answerType: 'text',
     maxLength: 4
   }
@@ -1057,6 +1102,27 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('unlock-tomorrows-room')}`} onClick={() => openBySlug('unlock-tomorrows-room')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'КОМНАТА' : 'THE ROOM'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 7 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-observation-monitors')}`} onClick={() => openBySlug('inspect-observation-monitors')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'МОНИТОРЫ' : 'MONITORS'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-night-shift')}`} onClick={() => openBySlug('reconstruct-night-shift')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ ОХРАНЫ' : 'SECURITY LOG'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('identify-the-observer')}`} onClick={() => openBySlug('identify-the-observer')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ФОТОГРАФИЯ' : 'PHOTOGRAPH'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('disable-observation-system')}`} onClick={() => openBySlug('disable-observation-system')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ТЕРМИНАЛ' : 'TERMINAL'}</span>
                 </button>
               </div>
             )}
