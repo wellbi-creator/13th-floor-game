@@ -1,7 +1,15 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookOpen, Check, ChevronRight, Languages, LockKeyhole, Package, Sparkles } from 'lucide-react'
+import {
+  BookOpen,
+  Check,
+  ChevronRight,
+  Languages,
+  LockKeyhole,
+  Package,
+  Sparkles
+} from 'lucide-react'
 import { initTelegram } from './lib/telegram'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
@@ -46,7 +54,12 @@ const copy = {
     footer: 'Прототип первой главы · Прогресс пока локальный',
     loading: 'Загружаем задания из Supabase…',
     loaded: 'Задания загружены из Supabase',
-    loadError: 'Не удалось загрузить задания — показана демо-версия'
+    loadError: 'Не удалось загрузить задания — показана демо-версия',
+    signIn: 'Войти через Google',
+    signOut: 'Выйти',
+    signedIn: 'Вы вошли как',
+    authUnavailable: 'Авторизация пока недоступна.',
+    authError: 'Не удалось выполнить вход. Попробуйте ещё раз.'
   },
   en: {
     title: 'The 13th Floor Does Not Exist',
@@ -76,7 +89,12 @@ const copy = {
     footer: 'Chapter one prototype · Progress is local for now',
     loading: 'Loading quests from Supabase…',
     loaded: 'Quests loaded from Supabase',
-    loadError: 'Could not load quests — showing demo content'
+    loadError: 'Could not load quests — showing demo content',
+    signIn: 'Sign in with Google',
+    signOut: 'Sign out',
+    signedIn: 'Signed in as',
+    authUnavailable: 'Sign-in is not available yet.',
+    authError: 'Could not sign in. Please try again.'
   }
 }
 
@@ -99,6 +117,10 @@ export default function App() {
     isSupabaseConfigured ? 'loading' : 'offline'
   )
 
+  const [authUser, setAuthUser] = useState<any>(null)
+  const [authLoading, setAuthLoading] = useState(false)
+  const [authMessage, setAuthMessage] = useState('')
+
   const t = copy[lang]
 
   const telegram = useMemo(
@@ -109,6 +131,69 @@ export default function App() {
   useEffect(() => {
     initTelegram()
   }, [])
+
+  // Восстанавливаем сессию и отслеживаем вход/выход
+  useEffect(() => {
+    if (!supabase) return
+
+    let mounted = true
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return
+      if (error) console.error('Session error:', error)
+      setAuthUser(data.session?.user ?? null)
+    })
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setAuthUser(session?.user ?? null)
+        setAuthMessage('')
+        setAuthLoading(false)
+      }
+    )
+
+    return () => {
+      mounted = false
+      listener.subscription.unsubscribe()
+    }
+  }, [])
+
+  // Вход через Google
+  const handleGoogleAuth = async () => {
+    if (!supabase) {
+      setAuthMessage(t.authUnavailable)
+      return
+    }
+
+    if (authUser) {
+      setAuthLoading(true)
+      const { error } = await supabase.auth.signOut()
+
+      if (error) {
+        console.error('Sign out error:', error)
+        setAuthMessage(error.message)
+      }
+
+      setAuthLoading(false)
+      return
+    }
+
+    setAuthLoading(true)
+    setAuthMessage('')
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin
+      }
+    })
+
+    if (error) {
+      console.error('Google sign-in error:', error)
+      setAuthMessage(t.authError)
+      setAuthLoading(false)
+    }
+  }
 
   useEffect(() => {
     localStorage.setItem('thirteen-tasks', JSON.stringify(done))
@@ -202,14 +287,47 @@ export default function App() {
           </div>
         </div>
 
-        <button
-          className="lang"
-          onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')}
-        >
-          <Languages size={16} />
-          {lang.toUpperCase()}
-        </button>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button
+            className="lang"
+            onClick={handleGoogleAuth}
+            disabled={authLoading}
+          >
+            {authLoading
+              ? '...'
+              : authUser
+                ? t.signOut
+                : t.signIn}
+          </button>
+
+          <button
+            className="lang"
+            onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')}
+          >
+            <Languages size={16} />
+            {lang.toUpperCase()}
+          </button>
+        </div>
       </header>
+
+      {authUser && (
+        <p
+          className="intro"
+          style={{ textAlign: 'center', fontSize: 12, marginTop: 8 }}
+        >
+          {t.signedIn} {authUser.email}
+        </p>
+      )}
+
+      {authMessage && (
+        <p
+          className="intro"
+          role="status"
+          style={{ textAlign: 'center', fontSize: 12 }}
+        >
+          {authMessage}
+        </p>
+      )}
 
       <section className="hero">
         <div className="hero-image">
