@@ -391,6 +391,48 @@ const miniGames: Record<string, MiniGame> = {
     promptEn: 'The locker door is scratched with the words: "Time of the last call from the basement." Check the night-round log and enter the four digits of the time.',
     answerType: 'text',
     maxLength: 4
+  },
+
+  // ЭТАЖ 9 — ГОЛОСА ЗА СТЕНОЙ
+  'identify-erased-guest': {
+    titleRu: 'Стертый постоялец',
+    titleEn: 'The Erased Guest',
+    promptRu: 'В списке выселенных гостей одна строка выскоблена. Но на бумаге остался след от букв. Кто был удалён из журнала?',
+    promptEn: 'One line in the departed guests list has been scraped away. The pressure of the letters remains. Who was erased from the registry?',
+    answerType: 'single',
+    options: [
+      { id: 'ERASED-GUEST', ru: 'Гость из комнаты 1313', en: 'The guest from room 1313' },
+      { id: 'CHECKED-OUT', ru: 'Гость, выехавший утром', en: 'The guest who checked out in the morning' },
+      { id: 'NO-RECORD', ru: 'Человек, которого никогда не заселяли', en: 'A person who was never checked in' }
+    ]
+  },
+  'trace-wall-voices': {
+    titleRu: 'Голоса за стеной',
+    titleEn: 'Voices Behind the Wall',
+    promptRu: 'На старом диктофоне три фрагмента голосового сигнала. Восстановите порядок по времени.',
+    promptEn: 'An old recorder contains three fragments of a voice signal. Restore their chronological order.',
+    answerType: 'order',
+    options: [
+      { id: 'FIRST', ru: '23:04 — «Не открывай дверь…»', en: '11:04 PM — "Do not open the door…"' },
+      { id: 'SECOND', ru: '23:09 — «Он уже внутри…»', en: '11:09 PM — "He is already inside…"' },
+      { id: 'THIRD', ru: '23:13 — «Он стоит за тобой».', en: '11:13 PM — "He is standing behind you."' }
+    ]
+  },
+  'decode-hidden-message': {
+    titleRu: 'Послание под штукатуркой',
+    titleEn: 'Message Beneath the Plaster',
+    promptRu: 'Под штукатуркой проступили две подсказки: номер этого этажа и номер двери из старой схемы. Введите сначала этаж, затем дверь.',
+    promptEn: 'Two clues show through the plaster: this floor number and the door number from the old plan. Enter the floor first, then the door.',
+    answerType: 'text',
+    maxLength: 4
+  },
+  'answer-the-keeper': {
+    titleRu: 'Ответ хранителю',
+    titleEn: 'Answer the Keeper',
+    promptRu: 'Голос за стеной говорит: «Меня назначили охранять этаж, которого не существует». Введите номер этого этажа.',
+    promptEn: 'A voice behind the wall says: "I was appointed to guard the floor that does not exist." Enter that floor number.',
+    answerType: 'text',
+    maxLength: 2
   }
 }
 
@@ -1190,6 +1232,27 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('open-staff-locker')}`} onClick={() => openBySlug('open-staff-locker')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ШКАФЧИК' : 'LOCKER'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 9 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('identify-erased-guest')}`} onClick={() => openBySlug('identify-erased-guest')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'СПИСОК ГОСТЕЙ' : 'GUEST LIST'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('trace-wall-voices')}`} onClick={() => openBySlug('trace-wall-voices')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ДИКТОФОН' : 'RECORDER'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('decode-hidden-message')}`} onClick={() => openBySlug('decode-hidden-message')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА' : 'THE WALL'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('answer-the-keeper')}`} onClick={() => openBySlug('answer-the-keeper')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ГОЛОС' : 'THE VOICE'}</span>
                 </button>
               </div>
             )}
