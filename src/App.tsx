@@ -2,16 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft,
-  BookOpen,
-  Check,
-  ChevronRight,
-  Eye,
-  KeyRound,
-  LockKeyhole,
-  Package,
-  Settings as SettingsIcon,
-  X
+  ArrowLeft, BookOpen, Check, ChevronRight, Eye, KeyRound,
+  LockKeyhole, Package, Settings as SettingsIcon, X
 } from 'lucide-react'
 import { initTelegram } from './lib/telegram'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
@@ -66,7 +58,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'pen', ru: 'Обычная ручка', en: 'Ordinary pen' }
     ]
   },
-
   'talk-to-clerk': {
     titleRu: 'Разговор с администратором',
     titleEn: 'Talk to the clerk',
@@ -79,7 +70,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'dinner', ru: 'Что было на ужин?', en: 'What was served for dinner?' }
     ]
   },
-
   'find-elevator-page': {
     titleRu: 'Страницы у лифта',
     titleEn: 'Pages by the elevator',
@@ -92,7 +82,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'call', ru: '23:17 — Звонок из пустого номера', en: '11:17 PM — Call from an empty room' }
     ]
   },
-
   'examine-corridor': {
     titleRu: 'Номера коридора',
     titleEn: 'Corridor numbers',
@@ -105,7 +94,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: '1309', ru: '1309', en: '1309' }
     ]
   },
-
   'check-room-1208': {
     titleRu: 'Замок 1208',
     titleEn: 'Room 1208 lock',
@@ -114,7 +102,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
   'follow-the-whisper': {
     titleRu: 'Шёпот за стеной',
     titleEn: 'Whisper behind the wall',
@@ -126,7 +113,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'R', ru: '→ Направо', en: '→ Right' }
     ]
   },
-
   'find-hidden-plan': {
     titleRu: 'Скрытый план',
     titleEn: 'Hidden floor plan',
@@ -139,7 +125,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'metal', ru: 'Металлическая панель', en: 'Metal panel' }
     ]
   },
-
   'inspect-the-floor-plan': {
     titleRu: 'Несовпадение на плане',
     titleEn: 'Map discrepancy',
@@ -152,7 +137,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: '12', ru: '12', en: '12' }
     ]
   },
-
   'enter-room-1313': {
     titleRu: 'Дверь 1313',
     titleEn: 'Room 1313',
@@ -161,7 +145,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
   'read-tomorrows-entry': {
     titleRu: 'Завтрашняя запись',
     titleEn: 'Tomorrow’s entry',
@@ -174,7 +157,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'yesterday', ru: 'Вчера — Администратор закрыл смену.', en: 'Yesterday — The clerk ended his shift.' }
     ]
   },
-
   'find-the-original-guestbook': {
     titleRu: 'Первоначальный журнал',
     titleEn: 'The original guestbook',
@@ -187,7 +169,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'clock', ru: 'Остановившиеся часы', en: 'Stopped clock' }
     ]
   },
-
   'stair-wet-tracks': {
     titleRu: 'Следы на площадке',
     titleEn: 'Footprints on the Landing',
@@ -200,7 +181,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'boots', ru: 'С подошв ваших ботинок', en: 'Your own boots' }
     ]
   },
-
   'inspect-fire-plan': {
     titleRu: 'Пожарная схема',
     titleEn: 'The Fire Escape Plan',
@@ -213,7 +193,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'elevator', ru: 'Грузовой лифт', en: 'Freight elevator' }
     ]
   },
-
   'follow-stair-echo': {
     titleRu: 'Шаги этажом ниже',
     titleEn: 'Footsteps Below',
@@ -226,12 +205,99 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'RIGHT', ru: '→ Справа', en: '→ Right' }
     ]
   },
-
   'open-unmarked-door': {
     titleRu: 'Дверь без номера',
     titleEn: 'The Unnumbered Door',
     promptRu: 'Введите код: сначала номер этажа, затем число, которое отель пытается скрыть.',
     promptEn: 'Enter the code: first the floor number, then the number the hotel is trying to hide.',
+    answerType: 'text',
+    maxLength: 4
+  },
+
+  // ЭТАЖ 5 — АРХИВ ЗАБЫТЫХ ГОСТЕЙ
+  'inspect-guest-ledger': {
+    titleRu: 'Журнал регистрации',
+    titleEn: 'Guest Registry',
+    promptRu: 'В журнале три записи. Найдите ту, которая не должна существовать: гость заселился, но так и не выехал.',
+    promptEn: 'The registry contains three entries. Find the one that should not exist: a guest checked in, but never checked out.',
+    answerType: 'single',
+    options: [
+      { id: 'STILL-HERE', ru: 'Гость всё ещё находится в отеле', en: 'The guest is still in the hotel' },
+      { id: 'CHECKED-OUT', ru: 'Гость выехал вчера утром', en: 'The guest checked out yesterday morning' },
+      { id: 'NO-RECORD', ru: 'Такого гостя никогда не было', en: 'This guest was never registered' }
+    ]
+  },
+  'restore-archive-recording': {
+    titleRu: 'Последняя запись',
+    titleEn: 'The Last Recording',
+    promptRu: 'Диктофон воспроизводит три перемешанных фрагмента одного сообщения. Восстановите правильный порядок.',
+    promptEn: 'The recorder plays three scrambled fragments of one message. Restore the correct order.',
+    answerType: 'order',
+    options: [
+      { id: 'FIRST', ru: '«Если он снова доберётся до тринадцатого этажа…»', en: '"If he reaches the thirteenth floor again…"' },
+      { id: 'SECOND', ru: '«…не позволяйте ему открыть архив…»', en: '"…do not let him open the archive…"' },
+      { id: 'THIRD', ru: '«…иначе он всё вспомнит».', en: '"…or he will remember everything."' }
+    ]
+  },
+  'identify-unknown-guest': {
+    titleRu: 'Неизвестный постоялец',
+    titleEn: 'The Unknown Guest',
+    promptRu: 'Среди старых фотографий найдите того, чьё лицо вы видите в отражении архивного стекла.',
+    promptEn: 'Among the old photographs, find the person whose face you see reflected in the archive glass.',
+    answerType: 'single',
+    options: [
+      { id: 'PORTRAIT', ru: 'Мужчина на фотографии у окна', en: 'The man photographed by the window' },
+      { id: 'MIRROR', ru: 'Лицо в отражении стекла', en: 'The face in the glass reflection' },
+      { id: 'EMPTY', ru: 'Пустая рамка без фотографии', en: 'An empty frame with no photograph' }
+    ]
+  },
+  'open-personal-file': {
+    titleRu: 'Личное дело',
+    titleEn: 'Personal File',
+    promptRu: 'На ящике написано: «Номер двери, которую нельзя вспоминать». Введите код личного дела.',
+    promptEn: 'The drawer reads: "The number of the door you must not remember." Enter the personal file code.',
+    answerType: 'text',
+    maxLength: 4
+  },
+
+  // ЭТАЖ 6 — ЭТАЖ, КОТОРОГО НЕ БЫЛО ВЧЕРА
+  'inspect-shifting-numbers': {
+    titleRu: 'Номера, которые движутся',
+    titleEn: 'Shifting Numbers',
+    promptRu: 'Сравните таблички на дверях с их отражениями. Найдите номер, который не меняется.',
+    promptEn: 'Compare the door signs with their reflections. Find the number that does not change.',
+    answerType: 'text',
+    maxLength: 4
+  },
+  'rebuild-yesterdays-entry': {
+    titleRu: 'Вчерашняя запись',
+    titleEn: 'Yesterday’s Entry',
+    promptRu: 'Восстановите последовательность событий из дневника: вход, блокировка, выход.',
+    promptEn: 'Restore the sequence of events in the diary: entered, locked, exited.',
+    answerType: 'order',
+    options: [
+      { id: 'ENTERED', ru: 'Гость вошёл в комнату', en: 'The guest entered the room' },
+      { id: 'LOCKED', ru: 'Дверь оказалась заперта', en: 'The door was locked' },
+      { id: 'EXITED', ru: 'Гость вышел из комнаты', en: 'The guest exited the room' }
+    ]
+  },
+  'identify-the-double': {
+    titleRu: 'Тот, кто повторяет',
+    titleEn: 'The One Who Repeats',
+    promptRu: 'Найдите отражение, которое перестало повторять ваши движения.',
+    promptEn: 'Find the reflection that has stopped copying your movements.',
+    answerType: 'single',
+    options: [
+      { id: 'NORMAL', ru: 'Обычное отражение', en: 'The normal reflection' },
+      { id: 'DOUBLE', ru: 'Отражение, которое движется самостоятельно', en: 'The reflection moving on its own' },
+      { id: 'SHADOW', ru: 'Тень у стены', en: 'The shadow by the wall' }
+    ]
+  },
+  'unlock-tomorrows-room': {
+    titleRu: 'Комната завтрашнего дня',
+    titleEn: 'Tomorrow’s Room',
+    promptRu: 'Все часы на этаже показывают одно и то же время. Введите его.',
+    promptEn: 'Every clock on this floor shows the same time. Enter it.',
     answerType: 'text',
     maxLength: 4
   }
@@ -310,7 +376,6 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() =>
     (localStorage.getItem('thirteen-language') as Lang) || 'ru'
   )
-
   const [tab, setTab] = useState<Tab>('story')
   const [floors, setFloors] = useState<Floor[]>([])
   const [currentFloor, setCurrentFloor] = useState(1)
@@ -426,7 +491,6 @@ export default function App() {
             const relation = Array.isArray(item.quests)
               ? item.quests[0]
               : item.quests
-
             return relation?.slug ?? null
           })
           .filter(Boolean)
@@ -541,7 +605,6 @@ export default function App() {
         if (activeQuest?.slug === 'follow-the-whisper') {
           return [...old, id]
         }
-
         return old.includes(id) ? old : [...old, id]
       })
     } else {
@@ -561,17 +624,10 @@ export default function App() {
       return
     }
 
-    if (
-      game.answerType === 'order' &&
-      sequence.length !== 3
-    ) {
-      return
-    }
+    if (game.answerType === 'order' && sequence.length !== 3) return
 
     const submitted = activeQuest.slug === 'inspect-reception'
-      ? ['key', 'ledger', 'photo']
-          .filter(id => selected.includes(id))
-          .join('|')
+      ? ['key', 'ledger', 'photo'].filter(id => selected.includes(id)).join('|')
       : game.answerType === 'multi'
         ? [...selected].sort().join('|')
         : game.answerType === 'order'
@@ -593,7 +649,6 @@ export default function App() {
       if (sessionError) throw new Error(sessionError.message)
 
       const token = sessionData.session?.access_token
-
       if (!token) throw new Error(t.needLogin)
 
       const { data, error } = await supabase.functions.invoke('game-progress', {
@@ -623,7 +678,6 @@ export default function App() {
         const next = old.includes(activeQuest.slug)
           ? old
           : [...old, activeQuest.slug]
-
         localStorage.setItem('thirteen-completed', JSON.stringify(next))
         return next
       })
@@ -640,15 +694,12 @@ export default function App() {
         const next = old.includes(activeQuest.slug)
           ? old
           : [...old, activeQuest.slug]
-
         localStorage.setItem('thirteen-failed', JSON.stringify(next))
         return next
       })
 
       setResult('wrong')
-      setResultMessage(
-        error instanceof Error ? error.message : t.wrong
-      )
+      setResultMessage(error instanceof Error ? error.message : t.wrong)
     } finally {
       setBusy(false)
     }
@@ -711,9 +762,7 @@ export default function App() {
                     ? order + 1
                     : String(index + 1).padStart(2, '0')}
                 </span>
-
                 <span>{lang === 'ru' ? option.ru : option.en}</span>
-
                 {isSelected && <Check size={16} />}
               </button>
             )
@@ -797,37 +846,31 @@ export default function App() {
           animate={{ opacity: 1 }}
         >
           <div className="title-grain" />
-
           <div className="title-topline">
             <span>AN INTERACTIVE NIGHTMARE</span>
             <span>EST. 1927</span>
           </div>
-
           <div className="title-emblem">
             <span>13</span>
             <i />
           </div>
-
           <div className="title-copy">
             <p className="title-kicker">
               {lang === 'ru'
                 ? 'НЕ ВСЁ, ЧТО ИСЧЕЗЛО, ЗАБЫТО'
                 : 'NOT EVERYTHING LOST IS FORGOTTEN'}
             </p>
-
             <h1>
               {lang === 'ru'
                 ? <>13 этаж<br /><em>не существует</em></>
                 : <>THE 13TH FLOOR<br /><em>DOES NOT EXIST</em></>}
             </h1>
-
             <p className="title-sub">
               {lang === 'ru'
                 ? 'Некоторые двери лучше не открывать.'
                 : 'Some doors are better left unopened.'}
             </p>
           </div>
-
           <div className="title-actions">
             <button
               className="game-primary"
@@ -840,7 +883,6 @@ export default function App() {
               <span>{t.continue}</span>
               <ChevronRight size={18} />
             </button>
-
             <button
               className="game-secondary"
               onClick={() => {
@@ -850,7 +892,6 @@ export default function App() {
             >
               {t.newGame}
             </button>
-
             <button
               className="title-settings"
               onClick={() => setSettings(true)}
@@ -860,7 +901,6 @@ export default function App() {
               <SettingsIcon size={19} />
             </button>
           </div>
-
           <div className="title-bottom">
             <span>NO SUCH FLOOR</span>
             <span>V 1.0.13</span>
@@ -869,25 +909,18 @@ export default function App() {
       ) : (
         <>
           <header className="game-topbar">
-            <button
-              className="game-mark"
-              onClick={() => setGameStarted(false)}
-            >
+            <button className="game-mark" onClick={() => setGameStarted(false)}>
               13
             </button>
-
             <div className="game-location">
               <span>
-                {lang === 'ru'
-                  ? 'СТАРЫЙ ОТЕЛЬ «АВРОРА»'
-                  : 'THE OLD AURORA HOTEL'}
+                {lang === 'ru' ? 'СТАРЫЙ ОТЕЛЬ «АВРОРА»' : 'THE OLD AURORA HOTEL'}
               </span>
               <b>
                 {(lang === 'ru' ? 'ЭТАЖ ' : 'FLOOR ') +
                   String(currentFloor).padStart(2, '0')}
               </b>
             </div>
-
             <button
               className="round-control"
               onClick={() => setSettings(true)}
@@ -901,7 +934,6 @@ export default function App() {
           <section className={`world-scene floor-scene floor-${currentFloor}`}>
             <div className="scene-image" />
             <div className="scene-atmosphere" />
-
             <div className="scene-topline">
               <span><i className="live-dot" />23:17 · {lang === 'ru' ? 'НОЧЬ' : 'NIGHT'}</span>
               <span>RECORD 01</span>
@@ -913,12 +945,10 @@ export default function App() {
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'СТОЙКА' : 'RECEPTION'}</span>
                 </button>
-
                 <button className={`hotspot clerk-hotspot${questStatusClass('talk-to-clerk')}`} onClick={() => openBySlug('talk-to-clerk')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'АДМИНИСТРАТОР' : 'THE CLERK'}</span>
                 </button>
-
                 <button className={`hotspot lift-hotspot${questStatusClass('find-elevator-page')}`} onClick={() => openBySlug('find-elevator-page')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ЛИФТ' : 'ELEVATOR'}</span>
@@ -932,17 +962,14 @@ export default function App() {
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'НОМЕРА' : 'ROOM NUMBERS'}</span>
                 </button>
-
                 <button className={`hotspot room-hotspot${questStatusClass('check-room-1208')}`} onClick={() => openBySlug('check-room-1208')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">1208</span>
                 </button>
-
                 <button className={`hotspot whisper-hotspot${questStatusClass('follow-the-whisper')}`} onClick={() => openBySlug('follow-the-whisper')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ШЁПОТ' : 'WHISPER'}</span>
                 </button>
-
                 <button className={`hotspot wall-hotspot${questStatusClass('find-hidden-plan')}`} onClick={() => openBySlug('find-hidden-plan')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА' : 'WALL'}</span>
@@ -956,17 +983,14 @@ export default function App() {
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ПЛАН ЭТАЖА' : 'FLOOR PLAN'}</span>
                 </button>
-
                 <button className={`hotspot room1313-hotspot${questStatusClass('enter-room-1313')}`} onClick={() => openBySlug('enter-room-1313')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">1313</span>
                 </button>
-
                 <button className={`hotspot diary-hotspot${questStatusClass('read-tomorrows-entry')}`} onClick={() => openBySlug('read-tomorrows-entry')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ДНЕВНИК' : 'DIARY'}</span>
                 </button>
-
                 <button className={`hotspot book-hotspot${questStatusClass('find-the-original-guestbook')}`} onClick={() => openBySlug('find-the-original-guestbook')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'СТАРЫЙ ЖУРНАЛ' : 'GUESTBOOK'}</span>
@@ -976,44 +1000,63 @@ export default function App() {
 
             {currentFloor === 4 && (
               <div className="scene-hotspots">
-                <button
-                  className={`hotspot map-hotspot${questStatusClass('stair-wet-tracks')}`}
-                  onClick={() => openBySlug('stair-wet-tracks')}
-                >
+                <button className={`hotspot map-hotspot${questStatusClass('stair-wet-tracks')}`} onClick={() => openBySlug('stair-wet-tracks')}>
                   <span className="hotspot-ring" />
-                  <span className="hotspot-label">
-                    {lang === 'ru' ? 'МОКРЫЕ СЛЕДЫ' : 'WET FOOTPRINTS'}
-                  </span>
+                  <span className="hotspot-label">{lang === 'ru' ? 'МОКРЫЕ СЛЕДЫ' : 'WET FOOTPRINTS'}</span>
                 </button>
-
-                <button
-                  className={`hotspot room1313-hotspot${questStatusClass('inspect-fire-plan')}`}
-                  onClick={() => openBySlug('inspect-fire-plan')}
-                >
+                <button className={`hotspot room1313-hotspot${questStatusClass('inspect-fire-plan')}`} onClick={() => openBySlug('inspect-fire-plan')}>
                   <span className="hotspot-ring" />
-                  <span className="hotspot-label">
-                    {lang === 'ru' ? 'ПОЖАРНАЯ СХЕМА' : 'FIRE PLAN'}
-                  </span>
+                  <span className="hotspot-label">{lang === 'ru' ? 'ПОЖАРНАЯ СХЕМА' : 'FIRE PLAN'}</span>
                 </button>
-
-                <button
-                  className={`hotspot diary-hotspot${questStatusClass('follow-stair-echo')}`}
-                  onClick={() => openBySlug('follow-stair-echo')}
-                >
+                <button className={`hotspot diary-hotspot${questStatusClass('follow-stair-echo')}`} onClick={() => openBySlug('follow-stair-echo')}>
                   <span className="hotspot-ring" />
-                  <span className="hotspot-label">
-                    {lang === 'ru' ? 'ШУМ ШАГОВ' : 'FOOTSTEPS'}
-                  </span>
+                  <span className="hotspot-label">{lang === 'ru' ? 'ШУМ ШАГОВ' : 'FOOTSTEPS'}</span>
                 </button>
-
-                <button
-                  className={`hotspot book-hotspot${questStatusClass('open-unmarked-door')}`}
-                  onClick={() => openBySlug('open-unmarked-door')}
-                >
+                <button className={`hotspot book-hotspot${questStatusClass('open-unmarked-door')}`} onClick={() => openBySlug('open-unmarked-door')}>
                   <span className="hotspot-ring" />
-                  <span className="hotspot-label">
-                    {lang === 'ru' ? 'ДВЕРЬ БЕЗ НОМЕРА' : 'UNMARKED DOOR'}
-                  </span>
+                  <span className="hotspot-label">{lang === 'ru' ? 'ДВЕРЬ БЕЗ НОМЕРА' : 'UNMARKED DOOR'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 5 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-guest-ledger')}`} onClick={() => openBySlug('inspect-guest-ledger')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ ГОСТЕЙ' : 'GUEST REGISTRY'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('restore-archive-recording')}`} onClick={() => openBySlug('restore-archive-recording')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ДИКТОФОН' : 'RECORDER'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('identify-unknown-guest')}`} onClick={() => openBySlug('identify-unknown-guest')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ФОТОГРАФИИ' : 'PHOTOGRAPHS'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('open-personal-file')}`} onClick={() => openBySlug('open-personal-file')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЛИЧНОЕ ДЕЛО' : 'PERSONAL FILE'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 6 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-shifting-numbers')}`} onClick={() => openBySlug('inspect-shifting-numbers')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ТАБЛИЧКИ' : 'DOOR SIGNS'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('rebuild-yesterdays-entry')}`} onClick={() => openBySlug('rebuild-yesterdays-entry')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ДНЕВНИК' : 'DIARY'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('identify-the-double')}`} onClick={() => openBySlug('identify-the-double')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ЗЕРКАЛО' : 'MIRROR'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('unlock-tomorrows-room')}`} onClick={() => openBySlug('unlock-tomorrows-room')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'КОМНАТА' : 'THE ROOM'}</span>
                 </button>
               </div>
             )}
@@ -1023,84 +1066,46 @@ export default function App() {
               <h1>{activeFloor?.title ?? t.title}</h1>
               <p>{activeFloor?.summary || t.intro}</p>
             </div>
-
             <div className="scene-edge" />
           </section>
 
           <section className="game-status">
             <div className="status-copy">
               <span>{t.investigate}</span>
-              <b>
-                {doneCount}
-                <small> / {floorQuests.length}</small>
-              </b>
+              <b>{doneCount}<small> / {floorQuests.length}</small></b>
             </div>
-
             <div className="game-progress">
-              <i
-                style={{
-                  width: (floorQuests.length
-                    ? doneCount / floorQuests.length * 100
-                    : 0) + '%'
-                }}
-              />
+              <i style={{
+                width: (floorQuests.length ? doneCount / floorQuests.length * 100 : 0) + '%'
+              }} />
             </div>
-
-            <p>
-              {doneCount === floorQuests.length
-                ? t.noMore
-                : t.lookAround}
-            </p>
+            <p>{doneCount === floorQuests.length ? t.noMore : t.lookAround}</p>
           </section>
 
           {notice && (
             <button className="scene-notice" onClick={() => setNotice('')}>
-              {notice}
-              <X size={14} />
+              {notice}<X size={14} />
             </button>
           )}
 
           {message && (
-            <button
-              className="scene-notice error-notice"
-              onClick={() => setMessage('')}
-            >
-              {message}
-              <X size={14} />
+            <button className="scene-notice error-notice" onClick={() => setMessage('')}>
+              {message}<X size={14} />
             </button>
           )}
 
           <nav className="game-nav">
-            <button
-              className={tab === 'story' ? 'active' : ''}
-              onClick={() => setTab('story')}
-            >
-              <Eye size={18} />
-              <span>{t.story}</span>
+            <button className={tab === 'story' ? 'active' : ''} onClick={() => setTab('story')}>
+              <Eye size={18} /><span>{t.story}</span>
             </button>
-
-            <button
-              className={tab === 'journal' ? 'active' : ''}
-              onClick={() => setTab('journal')}
-            >
-              <BookOpen size={18} />
-              <span>{t.journal}</span>
+            <button className={tab === 'journal' ? 'active' : ''} onClick={() => setTab('journal')}>
+              <BookOpen size={18} /><span>{t.journal}</span>
             </button>
-
-            <button
-              className={tab === 'inventory' ? 'active' : ''}
-              onClick={() => setTab('inventory')}
-            >
-              <Package size={18} />
-              <span>{t.inventory}</span>
+            <button className={tab === 'inventory' ? 'active' : ''} onClick={() => setTab('inventory')}>
+              <Package size={18} /><span>{t.inventory}</span>
             </button>
-
-            <button
-              className={tab === 'floors' ? 'active' : ''}
-              onClick={() => setTab('floors')}
-            >
-              <LockKeyhole size={18} />
-              <span>{t.floors}</span>
+            <button className={tab === 'floors' ? 'active' : ''} onClick={() => setTab('floors')}>
+              <LockKeyhole size={18} /><span>{t.floors}</span>
             </button>
           </nav>
 
@@ -1122,17 +1127,9 @@ export default function App() {
                 >
                   <div className="panel-heading">
                     <span>
-                      {tab === 'journal'
-                        ? 'PERSONAL NOTES'
-                        : tab === 'inventory'
-                          ? 'COLLECTED ITEMS'
-                          : 'THE BUILDING'}
+                      {tab === 'journal' ? 'PERSONAL NOTES' : tab === 'inventory' ? 'COLLECTED ITEMS' : 'THE BUILDING'}
                     </span>
-
-                    <button
-                      className="round-control"
-                      onClick={() => setTab('story')}
-                    >
+                    <button className="round-control" onClick={() => setTab('story')}>
                       <X size={17} />
                     </button>
                   </div>
@@ -1140,61 +1137,43 @@ export default function App() {
                   {tab === 'journal' && (
                     <>
                       <h2>{t.journal}</h2>
-
                       {completed.length === 0 ? (
                         <p className="panel-empty">{t.empty}</p>
-                      ) : (
-                        completed.map(id => (
-                          <div className="evidence-row" key={id}>
-                            <BookOpen size={17} />
-                            <span>
-                              {floors
-                                .flatMap(floor => floor.quests)
-                                .find(quest => quest.slug === id)?.title ?? id}
-                            </span>
-                            <Check size={16} />
-                          </div>
-                        ))
-                      )}
+                      ) : completed.map(id => (
+                        <div className="evidence-row" key={id}>
+                          <BookOpen size={17} />
+                          <span>{floors.flatMap(floor => floor.quests).find(quest => quest.slug === id)?.title ?? id}</span>
+                          <Check size={16} />
+                        </div>
+                      ))}
                     </>
                   )}
 
                   {tab === 'inventory' && (
                     <>
                       <h2>{t.inventory}</h2>
-
                       {completed.length === 0 ? (
                         <p className="panel-empty">{t.empty}</p>
-                      ) : (
-                        completed.map((id, index) => (
-                          <div className="evidence-row" key={id}>
-                            <KeyRound size={17} />
-                            <span>
-                              {(lang === 'ru' ? 'Улика ' : 'Evidence ') +
-                                String(index + 1).padStart(2, '0')}
-                            </span>
-                            <Check size={16} />
-                          </div>
-                        ))
-                      )}
+                      ) : completed.map((id, index) => (
+                        <div className="evidence-row" key={id}>
+                          <KeyRound size={17} />
+                          <span>{(lang === 'ru' ? 'Улика ' : 'Evidence ') + String(index + 1).padStart(2, '0')}</span>
+                          <Check size={16} />
+                        </div>
+                      ))}
                     </>
                   )}
 
                   {tab === 'floors' && (
                     <>
                       <h2>{lang === 'ru' ? 'Лифтовая панель' : 'Elevator panel'}</h2>
-
                       <p className="panel-empty">
-                        {lang === 'ru'
-                          ? 'Некоторые кнопки не должны гореть.'
-                          : 'Some buttons should not be lit.'}
+                        {lang === 'ru' ? 'Некоторые кнопки не должны гореть.' : 'Some buttons should not be lit.'}
                       </p>
-
                       <div className="elevator-grid">
                         {Array.from({ length: 13 }, (_, index) => {
                           const floorNumber = index + 1
                           const unlocked = floorNumber <= currentFloor
-
                           return (
                             <button
                               key={floorNumber}
@@ -1237,46 +1216,27 @@ export default function App() {
             >
               <div className="panel-heading">
                 <span>{t.settings.toUpperCase()}</span>
-                <button
-                  className="round-control"
-                  onClick={() => setSettings(false)}
-                >
+                <button className="round-control" onClick={() => setSettings(false)}>
                   <X size={17} />
                 </button>
               </div>
-
               <h2>{t.settings}</h2>
-
               <p className="setting-label">{t.language.toUpperCase()}</p>
-
               <div className="language-switch">
-                <button
-                  className={lang === 'ru' ? 'selected' : ''}
-                  onClick={() => setLang('ru')}
-                >
+                <button className={lang === 'ru' ? 'selected' : ''} onClick={() => setLang('ru')}>
                   РУССКИЙ
                 </button>
-
-                <button
-                  className={lang === 'en' ? 'selected' : ''}
-                  onClick={() => setLang('en')}
-                >
+                <button className={lang === 'en' ? 'selected' : ''} onClick={() => setLang('en')}>
                   ENGLISH
                 </button>
               </div>
-
               <div className="account-line">
                 <span>ACCOUNT</span>
                 <small>{user?.email ?? 'Guest'}</small>
               </div>
-
-              <button
-                className="game-primary account-button"
-                onClick={() => void login()}
-              >
+              <button className="game-primary account-button" onClick={() => void login()}>
                 {user ? t.signOut : t.signIn}
               </button>
-
               <button
                 className="game-secondary"
                 onClick={() => {
@@ -1309,15 +1269,12 @@ export default function App() {
                 <span className="eyebrow">
                   {t.evidence} · {String(currentFloor).padStart(2, '0')}
                 </span>
-
                 <button className="icon-button" onClick={closeQuest}>
                   <X size={18} />
                 </button>
               </div>
-
               <h1>{activeQuest.title}</h1>
               <p className="quest-description">{activeQuest.description}</p>
-
               {renderMiniGame()}
             </motion.section>
           </motion.div>
