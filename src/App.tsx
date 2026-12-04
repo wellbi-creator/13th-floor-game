@@ -561,6 +561,52 @@ const miniGames: Record<string, MiniGame> = {
     promptEn: 'The panel shows two numbers: the floor you are standing on, and the floor that does not exist. Enter them one after another.',
     answerType: 'text',
     maxLength: 4
+  },
+
+  // ЭТАЖ 13 — НЕСУЩЕСТВУЮЩИЙ ЭТАЖ
+  'find-room-without-door': {
+    titleRu: 'Комната без двери',
+    titleEn: 'The Room Without a Door',
+    promptRu: 'Перед вами стена, за которой слышно чьё-то дыхание. Двери нет. На штукатурке проступает слово. Что скрывает эта стена?',
+    promptEn: 'You stand before a wall. Someone is breathing behind it. There is no door. A word appears beneath the plaster. What does the wall conceal?',
+    answerType: 'single',
+    options: [
+      { id: 'DOOR', ru: 'Дверь', en: 'A door' },
+      { id: 'WALL', ru: 'Саму стену', en: 'The wall itself' },
+      { id: 'ROOM', ru: 'Пустую комнату', en: 'An empty room' }
+    ]
+  },
+  'read-guest-archive': {
+    titleRu: 'Архив посетителей',
+    titleEn: 'The Guest Archive',
+    promptRu: 'В архиве хранятся записи обо всех, кто когда-либо входил в отель. Последняя карточка заполнена вашим почерком. Кто указан в ней?',
+    promptEn: 'The archive contains records of everyone who ever entered the hotel. The final card is written in your handwriting. Who is listed on it?',
+    answerType: 'single',
+    options: [
+      { id: 'GUARD', ru: 'Ночной охранник', en: 'The night guard' },
+      { id: 'PLAYER', ru: 'Вы сами', en: 'You' },
+      { id: 'CLERK', ru: 'Администратор', en: 'The clerk' }
+    ]
+  },
+  'rebuild-elevator-message': {
+    titleRu: 'Голос из лифта',
+    titleEn: 'The Voice in the Elevator',
+    promptRu: 'Динамик произносит три слова. Они звучат как последнее сообщение, оставленное вам. Восстановите правильный порядок.',
+    promptEn: 'The speaker repeats three words. They sound like a final message left for you. Restore the correct order.',
+    answerType: 'order',
+    options: [
+      { id: 'YOU', ru: 'ТЫ', en: 'YOU' },
+      { id: 'NEVER', ru: 'НИКОГДА', en: 'NEVER' },
+      { id: 'LEFT', ru: 'НЕ УХОДИЛ', en: 'LEFT' }
+    ]
+  },
+  'make-final-choice': {
+    titleRu: 'Последняя запись',
+    titleEn: 'The Final Record',
+    promptRu: 'На панели остался один вопрос: «Ты действительно хочешь уйти?» Если готов закончить эту ночь, введи слово LEAVE.',
+    promptEn: 'One question remains on the panel: "Do you really want to leave?" If you are ready to end this night, enter LEAVE.',
+    answerType: 'text',
+    maxLength: 20
   }
 }
 
@@ -904,7 +950,7 @@ export default function App() {
           ? sequence.join(',')
           : game.answerType === 'single'
             ? selected[0] ?? ''
-            : answer.trim()
+            : answer.trim().toUpperCase()
 
     if (!submitted) return
 
@@ -1001,7 +1047,10 @@ export default function App() {
             value={answer}
             maxLength={game.maxLength ?? 40}
             onChange={event => {
-              const value = activeQuest.slug === 'open-ward-thirteen'
+              const value = (
+                activeQuest.slug === 'open-ward-thirteen' ||
+                activeQuest.slug === 'make-final-choice'
+              )
                 ? event.target.value.toUpperCase()
                 : event.target.value
 
@@ -1010,7 +1059,12 @@ export default function App() {
               setResultMessage('')
             }}
             placeholder={t.answer}
-            inputMode={activeQuest.slug === 'open-ward-thirteen' ? 'text' : 'numeric'}
+            inputMode={
+              activeQuest.slug === 'open-ward-thirteen' ||
+              activeQuest.slug === 'make-final-choice'
+                ? 'text'
+                : 'numeric'
+            }
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
@@ -1478,6 +1532,27 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('unlock-thirteenth-elevator')}`} onClick={() => openBySlug('unlock-thirteenth-elevator')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ПАНЕЛЬ ЛИФТА' : 'ELEVATOR PANEL'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 13 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('find-room-without-door')}`} onClick={() => openBySlug('find-room-without-door')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА БЕЗ ДВЕРИ' : 'DOORLESS WALL'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('read-guest-archive')}`} onClick={() => openBySlug('read-guest-archive')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'АРХИВ ГОСТЕЙ' : 'GUEST ARCHIVE'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('rebuild-elevator-message')}`} onClick={() => openBySlug('rebuild-elevator-message')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ГОЛОС ИЗ ЛИФТА' : 'ELEVATOR VOICE'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('make-final-choice')}`} onClick={() => openBySlug('make-final-choice')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ПОСЛЕДНЯЯ ЗАПИСЬ' : 'FINAL RECORD'}</span>
                 </button>
               </div>
             )}
