@@ -691,7 +691,6 @@ export default function App() {
   const [gameStarted, setGameStarted] = useState(false)
   const [notice, setNotice] = useState('')
 
-  // Состояние финальной концовки
   const [showEnding, setShowEnding] = useState(false)
   const [endingStage, setEndingStage] = useState(0)
 
@@ -794,10 +793,33 @@ export default function App() {
           .filter(Boolean)
 
         setCompleted(done)
+
+        // Если последнее задание уже было пройдено раньше,
+        // показываем концовку автоматически при загрузке прогресса.
+        if (
+          done.includes('make-final-choice') &&
+          localStorage.getItem('thirteen-ending-seen') !== 'true'
+        ) {
+          setEndingStage(0)
+          setShowEnding(true)
+        }
       }
     } else {
       setCurrentFloor(1)
-      setCompleted(JSON.parse(localStorage.getItem('thirteen-completed') || '[]'))
+
+      const localCompleted: string[] = JSON.parse(
+        localStorage.getItem('thirteen-completed') || '[]'
+      )
+
+      setCompleted(localCompleted)
+
+      if (
+        localCompleted.includes('make-final-choice') &&
+        localStorage.getItem('thirteen-ending-seen') !== 'true'
+      ) {
+        setEndingStage(0)
+        setShowEnding(true)
+      }
     }
 
     setLoading(false)
@@ -995,7 +1017,6 @@ export default function App() {
 
       await loadGame()
 
-      // После успешного завершения последнего задания показываем концовку
       if (activeQuest.slug === 'make-final-choice') {
         closeQuest()
         setEndingStage(0)
@@ -1184,7 +1205,6 @@ export default function App() {
     )
   }
 
-  // Финальная сцена игры
   if (showEnding) {
     return (
       <main
@@ -1461,6 +1481,7 @@ The End.`}
 
               <button
                 onClick={() => {
+                  localStorage.setItem('thirteen-ending-seen', 'true')
                   setShowEnding(false)
                   setEndingStage(0)
                   setGameStarted(false)
