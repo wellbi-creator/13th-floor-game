@@ -212,7 +212,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
   'inspect-guest-ledger': {
     titleRu: 'Журнал регистрации',
     titleEn: 'Guest Registry',
@@ -257,7 +256,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
   'inspect-shifting-numbers': {
     titleRu: 'Номера, которые движутся',
     titleEn: 'Shifting Numbers',
@@ -298,7 +296,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
   'inspect-observation-monitors': {
     titleRu: 'Экраны наблюдения',
     titleEn: 'Observation Monitors',
@@ -343,7 +340,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
   'inspect-staff-roster': {
     titleRu: 'Табель сотрудников',
     titleEn: 'Staff Roster',
@@ -388,7 +384,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
   'identify-erased-guest': {
     titleRu: 'Стертый постоялец',
     titleEn: 'The Erased Guest',
@@ -429,8 +424,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 2
   },
-
-  // ЭТАЖ 10 — КОМНАТА БЕЗ ОКОН
   'inspect-windowless-room': {
     titleRu: 'Комната без окон',
     titleEn: 'The Windowless Room',
@@ -471,8 +464,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 2
   },
-
-  // ЭТАЖ 11 — ПАЛАТА №13
   'inspect-patient-chart': {
     titleRu: 'Медицинская карта',
     titleEn: 'The Patient File',
@@ -516,8 +507,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 20
   },
-
-  // ЭТАЖ 12 — ПОСЛЕДНЯЯ СМЕНА
   'inspect-final-shift-log': {
     titleRu: 'Журнал последней смены',
     titleEn: 'The Last Shift Log',
@@ -562,8 +551,6 @@ const miniGames: Record<string, MiniGame> = {
     answerType: 'text',
     maxLength: 4
   },
-
-  // ЭТАЖ 13 — НЕСУЩЕСТВУЮЩИЙ ЭТАЖ
   'find-room-without-door': {
     titleRu: 'Комната без двери',
     titleEn: 'The Room Without a Door',
@@ -703,6 +690,10 @@ export default function App() {
   const [settings, setSettings] = useState(false)
   const [gameStarted, setGameStarted] = useState(false)
   const [notice, setNotice] = useState('')
+
+  // Состояние финальной концовки
+  const [showEnding, setShowEnding] = useState(false)
+  const [endingStage, setEndingStage] = useState(0)
 
   const t = words[lang]
   const telegram = useMemo(() => window.Telegram?.WebApp, [])
@@ -1003,6 +994,13 @@ export default function App() {
       }
 
       await loadGame()
+
+      // После успешного завершения последнего задания показываем концовку
+      if (activeQuest.slug === 'make-final-choice') {
+        closeQuest()
+        setEndingStage(0)
+        setShowEnding(true)
+      }
     } catch (error) {
       console.error('Minigame submission failed:', error)
 
@@ -1182,6 +1180,313 @@ export default function App() {
       <main className="loading-screen">
         <div className="loading-sigil">13</div>
         <p>{t.loading}</p>
+      </main>
+    )
+  }
+
+  // Финальная сцена игры
+  if (showEnding) {
+    return (
+      <main
+        className="game-shell"
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '28px 22px',
+          background:
+            'radial-gradient(ellipse at 50% 35%, rgba(198,166,112,0.13), transparent 55%), #090a0b'
+        }}
+      >
+        <motion.section
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          style={{
+            width: '100%',
+            maxWidth: '520px',
+            textAlign: 'center',
+            color: '#e8dcc8',
+            padding: '30px 8px'
+          }}
+        >
+          <div
+            style={{
+              color: '#b99b6d',
+              fontSize: '10px',
+              letterSpacing: '5px',
+              marginBottom: '28px'
+            }}
+          >
+            THE END · 13
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.1 }}
+            style={{
+              width: '92px',
+              height: '92px',
+              border: '1px solid rgba(198,166,112,0.55)',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 30px',
+              color: '#c6a670',
+              fontFamily: 'serif',
+              fontSize: '42px',
+              boxShadow: '0 0 45px rgba(198,166,112,0.12)'
+            }}
+          >
+            13
+          </motion.div>
+
+          {endingStage === 0 && (
+            <>
+              <p
+                style={{
+                  color: '#b99b6d',
+                  fontSize: '10px',
+                  letterSpacing: '4px',
+                  marginBottom: '18px'
+                }}
+              >
+                {lang === 'ru' ? 'ПОСЛЕДНЯЯ ГЛАВА' : 'THE FINAL CHAPTER'}
+              </p>
+
+              <h1
+                style={{
+                  fontFamily: 'Georgia, serif',
+                  fontWeight: 400,
+                  fontSize: 'clamp(29px, 8vw, 42px)',
+                  lineHeight: 1.2,
+                  margin: '0 0 26px'
+                }}
+              >
+                {lang === 'ru' ? 'Ты наконец-то выбрался.' : 'You finally made it out.'}
+              </h1>
+
+              <div
+                style={{
+                  color: '#bcb2a3',
+                  fontSize: '14px',
+                  lineHeight: 1.9,
+                  whiteSpace: 'pre-line'
+                }}
+              >
+                {lang === 'ru'
+                  ? `Позади остались коридоры, закрытые двери, чужие голоса и этаж, которого никогда не существовало.
+
+Мы не знаем, что ты чувствовал, проходя этот путь. Но знаем одно — без тебя эта история так и осталась бы незаконченной.
+
+Спасибо, что был с нами от первой двери до последней.
+Спасибо за терпение, любопытство и смелость.
+
+Ты прошёл путь, который не каждый смог бы закончить.
+
+Береги себя. И помни…
+
+Не каждый отель отпускает своих гостей.
+Но этот — отпустил.
+
+Конец.`
+                  : `The corridors, locked doors, strange voices, and the floor that never existed are finally behind you.
+
+We do not know what you felt along the way. But we know one thing — without you, this story would have remained unfinished.
+
+Thank you for staying with us from the first door to the last.
+Thank you for your patience, curiosity, and courage.
+
+You completed a journey not everyone could finish.
+
+Take care. And remember…
+
+Not every hotel lets its guests leave.
+But this one did.
+
+The End.`}
+              </div>
+
+              <button
+                onClick={() => setEndingStage(1)}
+                style={{
+                  width: '100%',
+                  padding: '16px 20px',
+                  border: '1px solid rgba(198,166,112,0.55)',
+                  background: 'rgba(198,166,112,0.12)',
+                  color: '#e8d5b5',
+                  fontSize: '11px',
+                  letterSpacing: '2px',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  marginTop: '32px'
+                }}
+              >
+                {lang === 'ru' ? 'Посмотреть титры' : 'View credits'}
+                <ChevronRight size={16} style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </button>
+            </>
+          )}
+
+          {endingStage === 1 && (
+            <>
+              <p
+                style={{
+                  color: '#b99b6d',
+                  fontSize: '10px',
+                  letterSpacing: '4px',
+                  marginBottom: '18px'
+                }}
+              >
+                {lang === 'ru' ? 'ТИТРЫ' : 'CREDITS'}
+              </p>
+
+              <h1
+                style={{
+                  fontFamily: 'Georgia, serif',
+                  fontWeight: 400,
+                  fontSize: 'clamp(27px, 7vw, 38px)',
+                  lineHeight: 1.2,
+                  margin: '0 0 30px'
+                }}
+              >
+                13 этаж — не существует
+              </h1>
+
+              <div
+                style={{
+                  color: '#bcb2a3',
+                  fontSize: '14px',
+                  lineHeight: 2.2
+                }}
+              >
+                <p>{lang === 'ru' ? 'История, которую ты помог закончить' : 'A story you helped bring to its end'}</p>
+                <p>{lang === 'ru' ? 'Создано для тех, кто не боится открывать двери' : 'Made for those who are not afraid to open doors'}</p>
+                <p>{lang === 'ru' ? 'Спасибо каждому, кто дошёл до последнего этажа' : 'Thank you to everyone who reached the final floor'}</p>
+              </div>
+
+              <button
+                onClick={() => setEndingStage(2)}
+                style={{
+                  width: '100%',
+                  padding: '16px 20px',
+                  border: '1px solid rgba(198,166,112,0.55)',
+                  background: 'rgba(198,166,112,0.12)',
+                  color: '#e8d5b5',
+                  fontSize: '11px',
+                  letterSpacing: '2px',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  marginTop: '32px'
+                }}
+              >
+                {lang === 'ru' ? 'Открыть секретное послание' : 'Read the secret message'}
+                <ChevronRight size={16} style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </button>
+            </>
+          )}
+
+          {endingStage === 2 && (
+            <>
+              <p
+                style={{
+                  color: '#b99b6d',
+                  fontSize: '10px',
+                  letterSpacing: '4px',
+                  marginBottom: '18px'
+                }}
+              >
+                {lang === 'ru' ? 'СЕКРЕТНОЕ ПОСЛАНИЕ' : 'SECRET MESSAGE'}
+              </p>
+
+              <h1
+                style={{
+                  fontFamily: 'Georgia, serif',
+                  fontWeight: 400,
+                  fontSize: 'clamp(29px, 8vw, 42px)',
+                  lineHeight: 1.2,
+                  margin: '0 0 30px'
+                }}
+              >
+                {lang === 'ru' ? 'Последняя запись' : 'The Last Entry'}
+              </h1>
+
+              <div
+                style={{
+                  color: '#bcb2a3',
+                  fontSize: '15px',
+                  lineHeight: 2
+                }}
+              >
+                <p>
+                  {lang === 'ru'
+                    ? 'Ты думал, что это ты покинул отель?'
+                    : 'Did you think you were the one who left the hotel?'}
+                </p>
+
+                <p>
+                  {lang === 'ru'
+                    ? 'Когда ты закрыл последнюю дверь, в журнале регистрации появилась новая запись.'
+                    : 'When you closed the last door, a new entry appeared in the guest register.'}
+                </p>
+
+                <p
+                  style={{
+                    color: '#d9bd91',
+                    fontFamily: 'Georgia, serif',
+                    fontSize: '20px',
+                    fontStyle: 'italic',
+                    margin: '28px 0'
+                  }}
+                >
+                  {lang === 'ru'
+                    ? '«Следующий гость уже у двери».'
+                    : '"The next guest is already at the door."'}
+                </p>
+
+                <p
+                  style={{
+                    color: '#b99b6d',
+                    fontSize: '10px',
+                    letterSpacing: '5px',
+                    marginTop: '35px'
+                  }}
+                >
+                  {lang === 'ru' ? 'КОНЕЦ' : 'THE END'}
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setShowEnding(false)
+                  setEndingStage(0)
+                  setGameStarted(false)
+                  setTab('story')
+                  setActiveQuest(null)
+                  setSettings(false)
+                  setNotice('')
+                }}
+                style={{
+                  width: '100%',
+                  padding: '17px 20px',
+                  border: '1px solid rgba(198,166,112,0.65)',
+                  background: 'rgba(198,166,112,0.16)',
+                  color: '#e8d5b5',
+                  fontSize: '11px',
+                  letterSpacing: '2px',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  marginTop: '30px'
+                }}
+              >
+                {t.mainMenu}
+              </button>
+            </>
+          )}
+        </motion.section>
       </main>
     )
   }
