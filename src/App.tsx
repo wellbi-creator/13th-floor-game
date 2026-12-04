@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -951,15 +952,23 @@ export default function App() {
         {game.answerType === 'text' && (
           <input
             className="answer-input"
+            type="text"
             value={answer}
             maxLength={game.maxLength ?? 40}
             onChange={event => {
-              setAnswer(event.target.value)
+              const value = activeQuest.slug === 'open-ward-thirteen'
+                ? event.target.value.toUpperCase()
+                : event.target.value
+
+              setAnswer(value)
               setResult(null)
               setResultMessage('')
             }}
             placeholder={t.answer}
-            inputMode="numeric"
+            inputMode={activeQuest.slug === 'open-ward-thirteen' ? 'text' : 'numeric'}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
           />
         )}
 
