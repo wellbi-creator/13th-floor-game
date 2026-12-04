@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -8,9 +7,9 @@ import {
   ChevronRight,
   Eye,
   KeyRound,
-  Languages,
   LockKeyhole,
   Package,
+  Settings as SettingsIcon,
   X
 } from 'lucide-react'
 import { initTelegram } from './lib/telegram'
@@ -267,6 +266,9 @@ export default function App() {
   const [floors, setFloors] = useState<Floor[]>([])
   const [currentFloor, setCurrentFloor] = useState(1)
   const [completed, setCompleted] = useState<string[]>([])
+  const [failed, setFailed] = useState<string[]>(() =>
+    JSON.parse(localStorage.getItem('thirteen-failed') || '[]')
+  )
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -409,6 +411,12 @@ export default function App() {
   const activeFloor = floors.find(floor => floor.id === currentFloor) ?? floors[0]
   const floorQuests = activeFloor?.quests ?? []
 
+  const questStatusClass = (slug: string) => {
+    if (completed.includes(slug)) return ' status-completed'
+    if (failed.includes(slug)) return ' status-failed'
+    return ''
+  }
+
   const doneCount = floorQuests.filter(quest =>
     completed.includes(quest.slug)
   ).length
@@ -545,6 +553,13 @@ export default function App() {
       setResult('success')
       setResultMessage(t.success)
 
+      // Убираем красный статус после успешного прохождения.
+      setFailed(old => {
+        const next = old.filter(slug => slug !== activeQuest.slug)
+        localStorage.setItem('thirteen-failed', JSON.stringify(next))
+        return next
+      })
+
       setCompleted(old => {
         const next = old.includes(activeQuest.slug)
           ? old
@@ -561,6 +576,17 @@ export default function App() {
       await loadGame()
     } catch (error) {
       console.error('Minigame submission failed:', error)
+
+      // Запоминаем неудачную попытку, чтобы подсветить задание красным.
+      setFailed(old => {
+        const next = old.includes(activeQuest.slug)
+          ? old
+          : [...old, activeQuest.slug]
+
+        localStorage.setItem('thirteen-failed', JSON.stringify(next))
+        return next
+      })
+
       setResult('wrong')
       setResultMessage(
         error instanceof Error ? error.message : t.wrong
@@ -765,9 +791,10 @@ export default function App() {
             <button
               className="title-settings"
               onClick={() => setSettings(true)}
+              aria-label={t.settings}
+              title={t.settings}
             >
-              <Languages size={15} />
-              {t.settings}
+              <SettingsIcon size={19} />
             </button>
           </div>
 
@@ -801,8 +828,10 @@ export default function App() {
             <button
               className="round-control"
               onClick={() => setSettings(true)}
+              aria-label={t.settings}
+              title={t.settings}
             >
-              <Languages size={17} />
+              <SettingsIcon size={18} />
             </button>
           </header>
 
@@ -817,17 +846,17 @@ export default function App() {
 
             {currentFloor === 1 && (
               <div className="scene-hotspots">
-                <button className="hotspot desk-hotspot" onClick={() => openBySlug('inspect-reception')}>
+                <button className={`hotspot desk-hotspot${questStatusClass('inspect-reception')}`} onClick={() => openBySlug('inspect-reception')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'СТОЙКА' : 'RECEPTION'}</span>
                 </button>
 
-                <button className="hotspot clerk-hotspot" onClick={() => openBySlug('talk-to-clerk')}>
+                <button className={`hotspot clerk-hotspot${questStatusClass('talk-to-clerk')}`} onClick={() => openBySlug('talk-to-clerk')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'АДМИНИСТРАТОР' : 'THE CLERK'}</span>
                 </button>
 
-                <button className="hotspot lift-hotspot" onClick={() => openBySlug('find-elevator-page')}>
+                <button className={`hotspot lift-hotspot${questStatusClass('find-elevator-page')}`} onClick={() => openBySlug('find-elevator-page')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ЛИФТ' : 'ELEVATOR'}</span>
                 </button>
@@ -836,22 +865,22 @@ export default function App() {
 
             {currentFloor === 2 && (
               <div className="scene-hotspots">
-                <button className="hotspot corridor-hotspot" onClick={() => openBySlug('examine-corridor')}>
+                <button className={`hotspot corridor-hotspot${questStatusClass('examine-corridor')}`} onClick={() => openBySlug('examine-corridor')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'НОМЕРА' : 'ROOM NUMBERS'}</span>
                 </button>
 
-                <button className="hotspot room-hotspot" onClick={() => openBySlug('check-room-1208')}>
+                <button className={`hotspot room-hotspot${questStatusClass('check-room-1208')}`} onClick={() => openBySlug('check-room-1208')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">1208</span>
                 </button>
 
-                <button className="hotspot whisper-hotspot" onClick={() => openBySlug('follow-the-whisper')}>
+                <button className={`hotspot whisper-hotspot${questStatusClass('follow-the-whisper')}`} onClick={() => openBySlug('follow-the-whisper')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ШЁПОТ' : 'WHISPER'}</span>
                 </button>
 
-                <button className="hotspot wall-hotspot" onClick={() => openBySlug('find-hidden-plan')}>
+                <button className={`hotspot wall-hotspot${questStatusClass('find-hidden-plan')}`} onClick={() => openBySlug('find-hidden-plan')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА' : 'WALL'}</span>
                 </button>
@@ -860,22 +889,22 @@ export default function App() {
 
             {currentFloor === 3 && (
               <div className="scene-hotspots">
-                <button className="hotspot map-hotspot" onClick={() => openBySlug('inspect-the-floor-plan')}>
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-the-floor-plan')}`} onClick={() => openBySlug('inspect-the-floor-plan')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ПЛАН ЭТАЖА' : 'FLOOR PLAN'}</span>
                 </button>
 
-                <button className="hotspot room1313-hotspot" onClick={() => openBySlug('enter-room-1313')}>
+                <button className={`hotspot room1313-hotspot${questStatusClass('enter-room-1313')}`} onClick={() => openBySlug('enter-room-1313')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">1313</span>
                 </button>
 
-                <button className="hotspot diary-hotspot" onClick={() => openBySlug('read-tomorrows-entry')}>
+                <button className={`hotspot diary-hotspot${questStatusClass('read-tomorrows-entry')}`} onClick={() => openBySlug('read-tomorrows-entry')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ДНЕВНИК' : 'DIARY'}</span>
                 </button>
 
-                <button className="hotspot book-hotspot" onClick={() => openBySlug('find-the-original-guestbook')}>
+                <button className={`hotspot book-hotspot${questStatusClass('find-the-original-guestbook')}`} onClick={() => openBySlug('find-the-original-guestbook')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'СТАРЫЙ ЖУРНАЛ' : 'GUESTBOOK'}</span>
                 </button>
