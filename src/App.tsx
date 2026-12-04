@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -471,7 +470,7 @@ const miniGames: Record<string, MiniGame> = {
     promptEn: 'The echo repeats: "I am locked on the floor that does not exist." Enter the number of this floor.',
     answerType: 'text',
     maxLength: 2
-  }  },
+  },
 
   // ЭТАЖ 11 — ПАЛАТА №13
   'inspect-patient-chart': {
@@ -486,7 +485,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'DIAGNOSIS', ru: 'Диагноза', en: 'Diagnosis' }
     ]
   },
-
   'reconstruct-heartbeat': {
     titleRu: 'Последний пульс',
     titleEn: 'The Last Heartbeat',
@@ -498,7 +496,6 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'SHORT', ru: 'Короткий сигнал', en: 'Short signal' }
     ]
   },
-
   'identify-patient-photo': {
     titleRu: 'Фотография пациента',
     titleEn: 'The Patient Photograph',
@@ -511,12 +508,11 @@ const miniGames: Record<string, MiniGame> = {
       { id: 'EMPTY', ru: 'Пустую кровать', en: 'An empty bed' }
     ]
   },
-
   'open-ward-thirteen': {
     titleRu: 'Дверь палаты №13',
     titleEn: 'The Door to Ward 13',
-    promptRu: 'Замок требует назвать того, кто записан пациентом в медицинской карте. Введите ответ.',
-    promptEn: 'The lock asks for the name of the person registered as the patient. Enter the answer.',
+    promptRu: 'Замок требует назвать того, кто записан пациентом в медицинской карте. Введите PLAYER.',
+    promptEn: 'The lock asks for the name of the person registered as the patient. Enter PLAYER.',
     answerType: 'text',
     maxLength: 20
   }
@@ -821,7 +817,10 @@ export default function App() {
         : [...old, id])
     } else if (game.answerType === 'order') {
       setSequence(old => {
-        if (activeQuest?.slug === 'follow-the-whisper') {
+        if (
+          activeQuest?.slug === 'follow-the-whisper' ||
+          activeQuest?.slug === 'reconstruct-heartbeat'
+        ) {
           return [...old, id]
         }
         return old.includes(id) ? old : [...old, id]
@@ -843,7 +842,13 @@ export default function App() {
       return
     }
 
-    if (game.answerType === 'order' && sequence.length !== 3) return
+    const requiredSequenceLength =
+      activeQuest.slug === 'reconstruct-heartbeat' ? 4 : 3
+
+    if (
+      game.answerType === 'order' &&
+      sequence.length !== requiredSequenceLength
+    ) return
 
     const submitted = activeQuest.slug === 'inspect-reception'
       ? ['key', 'ledger', 'photo'].filter(id => selected.includes(id)).join('|')
@@ -932,6 +937,8 @@ export default function App() {
 
     const options = game.options ?? []
     const active = game.answerType === 'order' ? sequence : selected
+    const requiredSequenceLength =
+      activeQuest.slug === 'reconstruct-heartbeat' ? 4 : 3
 
     return (
       <div className="minigame">
@@ -963,7 +970,10 @@ export default function App() {
         <div className="mini-options">
           {options.map((option, index) => {
             const isSelected = active.includes(option.id)
-            const order = sequence.lastIndexOf(option.id)
+            const order = sequence.indexOf(option.id)
+            const canRepeat =
+              activeQuest.slug === 'follow-the-whisper' ||
+              activeQuest.slug === 'reconstruct-heartbeat'
 
             return (
               <button
@@ -973,7 +983,7 @@ export default function App() {
                 disabled={
                   game.answerType === 'order' &&
                   isSelected &&
-                  activeQuest.slug !== 'follow-the-whisper'
+                  !canRepeat
                 }
               >
                 <span className="mini-number">
@@ -987,6 +997,18 @@ export default function App() {
             )
           })}
         </div>
+
+        {game.answerType === 'order' && sequence.length > 0 && (
+          <div className="section-label">
+            {lang === 'ru' ? 'Ваша последовательность: ' : 'Your sequence: '}
+            {sequence.map((id, index) => (
+              <span key={`${id}-${index}`}>
+                {index > 0 ? ' → ' : ''}
+                {options.find(option => option.id === id)?.[lang] ?? id}
+              </span>
+            ))}
+          </div>
+        )}
 
         {game.answerType === 'multi' && (
           <p className="section-label">
@@ -1025,7 +1047,7 @@ export default function App() {
                 : game.answerType === 'multi'
                   ? selected.length !== 3
                   : game.answerType === 'order'
-                    ? sequence.length !== 3
+                    ? sequence.length !== requiredSequenceLength
                     : selected.length === 0)
             }
           >
@@ -1360,6 +1382,27 @@ export default function App() {
                 <button className={`hotspot book-hotspot${questStatusClass('speak-with-the-echo')}`} onClick={() => openBySlug('speak-with-the-echo')}>
                   <span className="hotspot-ring" />
                   <span className="hotspot-label">{lang === 'ru' ? 'ЭХО' : 'THE ECHO'}</span>
+                </button>
+              </div>
+            )}
+
+            {currentFloor === 11 && (
+              <div className="scene-hotspots">
+                <button className={`hotspot map-hotspot${questStatusClass('inspect-patient-chart')}`} onClick={() => openBySlug('inspect-patient-chart')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'МЕДИЦИНСКАЯ КАРТА' : 'PATIENT FILE'}</span>
+                </button>
+                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-heartbeat')}`} onClick={() => openBySlug('reconstruct-heartbeat')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'МОНИТОР' : 'HEART MONITOR'}</span>
+                </button>
+                <button className={`hotspot diary-hotspot${questStatusClass('identify-patient-photo')}`} onClick={() => openBySlug('identify-patient-photo')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ФОТОГРАФИЯ' : 'PHOTOGRAPH'}</span>
+                </button>
+                <button className={`hotspot book-hotspot${questStatusClass('open-ward-thirteen')}`} onClick={() => openBySlug('open-ward-thirteen')}>
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-label">{lang === 'ru' ? 'ПАЛАТА №13' : 'WARD 13'}</span>
                 </button>
               </div>
             )}
