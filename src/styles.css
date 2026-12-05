@@ -1131,3 +1131,149 @@ button:disabled {
   color: var(--gold-light);
   background: rgba(255,255,255,.025);
 }
+
+/* ===== FIX SCROLLING ===== */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  height: auto;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.game-shell {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+/* ===== ENDING SCREEN SCROLL ===== */
+
+.game-shell:has(> section[style*="max-width: 520px"]) {
+  height: auto !important;
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  padding-top: max(28px, env(safe-area-inset-top)) !important;
+  padding-bottom: max(40px, env(safe-area-inset-bottom)) !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section {
+  flex: 0 0 auto;
+  margin: 0 auto;
+  padding-top: 24px !important;
+  padding-bottom: 36px !important;
+}
+
+/* ===== CINEMATIC ENDING ANIMATIONS ===== */
+
+@keyframes ending-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes ending-title {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.97);
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes ending-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(198,166,112,.08);
+  }
+
+  50% {
+    box-shadow: 0 0 45px rgba(198,166,112,.25);
+  }
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section h1 {
+  animation: ending-title 1.2s ease both;
+  text-shadow: 0 0 30px rgba(198,166,112,.18);
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="white-space: pre-line"] {
+  animation: ending-fade-up 1.4s .35s ease both;
+  text-shadow: 0 0 20px rgba(198,166,112,.08);
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2.2"] p,
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2"] p {
+  opacity: 0;
+  animation: ending-fade-up .9s ease forwards;
+  text-shadow: 0 0 20px rgba(198,166,112,.08);
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2.2"] p:nth-child(1),
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2"] p:nth-child(1) {
+  animation-delay: .35s;
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2.2"] p:nth-child(2),
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2"] p:nth-child(2) {
+  animation-delay: .9s;
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2.2"] p:nth-child(3),
+.game-shell:has(> section[style*="max-width: 520px"]) > section > div[style*="line-height: 2"] p:nth-child(3) {
+  animation-delay: 1.45s;
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section button {
+  animation: ending-fade-up 1s 1.2s both;
+  transition: .3s ease;
+}
+
+.game-shell:has(> section[style*="max-width: 520px"]) > section button:active {
+  transform: scale(.97);
+  box-shadow: 0 0 25px rgba(198,166,112,.2);
+}
+
+/* ===== ACCESSIBILITY ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .game-shell:has(> section[style*="max-width: 520px"]) *,
+  .game-shell:has(> section[style*="max-width: 520px"]) *::before,
+  .game-shell:has(> section[style*="max-width: 520px"]) *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
