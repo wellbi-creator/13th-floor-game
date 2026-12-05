@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft, BookOpen, Check, ChevronRight, Eye, KeyRound,
@@ -6,6 +6,9 @@ import {
 } from 'lucide-react'
 import { initTelegram } from './lib/telegram'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
+import { audio } from './lib/audio'
+import Elevator from './components/Elevator'
+import SoundSettings from './components/SoundSettings'
 
 type Lang = 'ru' | 'en'
 type Tab = 'story' | 'journal' | 'inventory' | 'floors'
@@ -597,6 +600,89 @@ const miniGames: Record<string, MiniGame> = {
   }
 }
 
+type Hotspot = { slug: string; cls: string; ru: string; en: string }
+
+// Точки интереса на сцене каждого этажа: класс определяет положение в styles.css.
+const floorHotspots: Record<number, Hotspot[]> = {
+  1: [
+    { slug: 'inspect-reception', cls: 'desk-hotspot', ru: 'СТОЙКА', en: 'RECEPTION' },
+    { slug: 'talk-to-clerk', cls: 'clerk-hotspot', ru: 'АДМИНИСТРАТОР', en: 'THE CLERK' },
+    { slug: 'find-elevator-page', cls: 'lift-hotspot', ru: 'ЛИФТ', en: 'ELEVATOR' }
+  ],
+  2: [
+    { slug: 'examine-corridor', cls: 'corridor-hotspot', ru: 'НОМЕРА', en: 'ROOM NUMBERS' },
+    { slug: 'check-room-1208', cls: 'room-hotspot', ru: '1208', en: '1208' },
+    { slug: 'follow-the-whisper', cls: 'whisper-hotspot', ru: 'ШЁПОТ', en: 'WHISPER' },
+    { slug: 'find-hidden-plan', cls: 'wall-hotspot', ru: 'СТЕНА', en: 'WALL' }
+  ],
+  3: [
+    { slug: 'inspect-the-floor-plan', cls: 'map-hotspot', ru: 'ПЛАН ЭТАЖА', en: 'FLOOR PLAN' },
+    { slug: 'enter-room-1313', cls: 'room1313-hotspot', ru: '1313', en: '1313' },
+    { slug: 'read-tomorrows-entry', cls: 'diary-hotspot', ru: 'ДНЕВНИК', en: 'DIARY' },
+    { slug: 'find-the-original-guestbook', cls: 'book-hotspot', ru: 'СТАРЫЙ ЖУРНАЛ', en: 'GUESTBOOK' }
+  ],
+  4: [
+    { slug: 'stair-wet-tracks', cls: 'map-hotspot', ru: 'МОКРЫЕ СЛЕДЫ', en: 'WET FOOTPRINTS' },
+    { slug: 'inspect-fire-plan', cls: 'room1313-hotspot', ru: 'ПОЖАРНАЯ СХЕМА', en: 'FIRE PLAN' },
+    { slug: 'follow-stair-echo', cls: 'diary-hotspot', ru: 'ШУМ ШАГОВ', en: 'FOOTSTEPS' },
+    { slug: 'open-unmarked-door', cls: 'book-hotspot', ru: 'ДВЕРЬ БЕЗ НОМЕРА', en: 'UNMARKED DOOR' }
+  ],
+  5: [
+    { slug: 'inspect-guest-ledger', cls: 'map-hotspot', ru: 'ЖУРНАЛ ГОСТЕЙ', en: 'GUEST REGISTRY' },
+    { slug: 'restore-archive-recording', cls: 'room1313-hotspot', ru: 'ДИКТОФОН', en: 'RECORDER' },
+    { slug: 'identify-unknown-guest', cls: 'diary-hotspot', ru: 'ФОТОГРАФИИ', en: 'PHOTOGRAPHS' },
+    { slug: 'open-personal-file', cls: 'book-hotspot', ru: 'ЛИЧНОЕ ДЕЛО', en: 'PERSONAL FILE' }
+  ],
+  6: [
+    { slug: 'inspect-shifting-numbers', cls: 'map-hotspot', ru: 'ТАБЛИЧКИ', en: 'DOOR SIGNS' },
+    { slug: 'rebuild-yesterdays-entry', cls: 'room1313-hotspot', ru: 'ДНЕВНИК', en: 'DIARY' },
+    { slug: 'identify-the-double', cls: 'diary-hotspot', ru: 'ЗЕРКАЛО', en: 'MIRROR' },
+    { slug: 'unlock-tomorrows-room', cls: 'book-hotspot', ru: 'КОМНАТА', en: 'THE ROOM' }
+  ],
+  7: [
+    { slug: 'inspect-observation-monitors', cls: 'map-hotspot', ru: 'МОНИТОРЫ', en: 'MONITORS' },
+    { slug: 'reconstruct-night-shift', cls: 'room1313-hotspot', ru: 'ЖУРНАЛ ОХРАНЫ', en: 'SECURITY LOG' },
+    { slug: 'identify-the-observer', cls: 'diary-hotspot', ru: 'ФОТОГРАФИЯ', en: 'PHOTOGRAPH' },
+    { slug: 'disable-observation-system', cls: 'book-hotspot', ru: 'ТЕРМИНАЛ', en: 'TERMINAL' }
+  ],
+  8: [
+    { slug: 'inspect-staff-roster', cls: 'map-hotspot', ru: 'ТАБЕЛЬ', en: 'ROSTER' },
+    { slug: 'reconstruct-night-round', cls: 'room1313-hotspot', ru: 'ЖУРНАЛ СМЕНЫ', en: 'SHIFT LOG' },
+    { slug: 'trace-service-elevator', cls: 'diary-hotspot', ru: 'ПЛАН ПОМЕЩЕНИЙ', en: 'FLOOR PLAN' },
+    { slug: 'open-staff-locker', cls: 'book-hotspot', ru: 'ШКАФЧИК', en: 'LOCKER' }
+  ],
+  9: [
+    { slug: 'identify-erased-guest', cls: 'map-hotspot', ru: 'СПИСОК ГОСТЕЙ', en: 'GUEST LIST' },
+    { slug: 'trace-wall-voices', cls: 'room1313-hotspot', ru: 'ДИКТОФОН', en: 'RECORDER' },
+    { slug: 'decode-hidden-message', cls: 'diary-hotspot', ru: 'СТЕНА', en: 'THE WALL' },
+    { slug: 'answer-the-keeper', cls: 'book-hotspot', ru: 'ГОЛОС', en: 'THE VOICE' }
+  ],
+  10: [
+    { slug: 'inspect-windowless-room', cls: 'map-hotspot', ru: 'ЗАПЕЧАТАННЫЙ ПРОЁМ', en: 'SEALED PASSAGE' },
+    { slug: 'reconstruct-light-signal', cls: 'room1313-hotspot', ru: 'ЛАМПА', en: 'THE LAMP' },
+    { slug: 'discover-hidden-room-number', cls: 'diary-hotspot', ru: 'НОМЕР ПОД КРАСКОЙ', en: 'HIDDEN NUMBER' },
+    { slug: 'speak-with-the-echo', cls: 'book-hotspot', ru: 'ЭХО', en: 'THE ECHO' }
+  ],
+  11: [
+    { slug: 'inspect-patient-chart', cls: 'map-hotspot', ru: 'МЕДИЦИНСКАЯ КАРТА', en: 'PATIENT FILE' },
+    { slug: 'reconstruct-heartbeat', cls: 'room1313-hotspot', ru: 'МОНИТОР', en: 'HEART MONITOR' },
+    { slug: 'identify-patient-photo', cls: 'diary-hotspot', ru: 'ФОТОГРАФИЯ', en: 'PHOTOGRAPH' },
+    { slug: 'open-ward-thirteen', cls: 'book-hotspot', ru: 'ПАЛАТА №13', en: 'WARD 13' }
+  ],
+  12: [
+    { slug: 'inspect-final-shift-log', cls: 'map-hotspot', ru: 'ЖУРНАЛ СМЕНЫ', en: 'SHIFT LOG' },
+    { slug: 'restore-power-sequence', cls: 'room1313-hotspot', ru: 'СИСТЕМА ПИТАНИЯ', en: 'POWER SYSTEM' },
+    { slug: 'identify-night-guard', cls: 'diary-hotspot', ru: 'МОНИТОР ОХРАНЫ', en: 'SECURITY MONITOR' },
+    { slug: 'unlock-thirteenth-elevator', cls: 'book-hotspot', ru: 'ПАНЕЛЬ ЛИФТА', en: 'ELEVATOR PANEL' }
+  ],
+  13: [
+    { slug: 'find-room-without-door', cls: 'map-hotspot', ru: 'СТЕНА БЕЗ ДВЕРИ', en: 'DOORLESS WALL' },
+    { slug: 'read-guest-archive', cls: 'room1313-hotspot', ru: 'АРХИВ ГОСТЕЙ', en: 'GUEST ARCHIVE' },
+    { slug: 'rebuild-elevator-message', cls: 'diary-hotspot', ru: 'ГОЛОС ИЗ ЛИФТА', en: 'ELEVATOR VOICE' },
+    { slug: 'make-final-choice', cls: 'book-hotspot', ru: 'ПОСЛЕДНЯЯ ЗАПИСЬ', en: 'FINAL RECORD' }
+  ]
+}
+
 const words = {
   ru: {
     title: '13 этаж — не существует',
@@ -672,7 +758,12 @@ export default function App() {
   )
   const [tab, setTab] = useState<Tab>('story')
   const [floors, setFloors] = useState<Floor[]>([])
+  // currentFloor — самый дальний открытый этаж (из серверного прогресса).
+  // viewFloor — этаж, который игрок сейчас просматривает через лифт.
   const [currentFloor, setCurrentFloor] = useState(1)
+  const [viewFloor, setViewFloor] = useState(1)
+  const floorsInitialized = useRef(false)
+  const lastUserId = useRef<string | null>(null)
   const [completed, setCompleted] = useState<string[]>([])
   const [failed, setFailed] = useState<string[]>(() =>
     JSON.parse(localStorage.getItem('thirteen-failed') || '[]')
@@ -699,6 +790,12 @@ export default function App() {
 
   useEffect(() => {
     initTelegram()
+  }, [])
+
+  // Фоновый звук отеля. Реально начнёт играть только после первого касания экрана.
+  useEffect(() => {
+    audio.setAmbient(true)
+    return () => audio.setAmbient(false)
   }, [])
 
   useEffect(() => {
@@ -780,7 +877,13 @@ export default function App() {
       if (progressError || data?.error) {
         setMessage(data?.error || progressError?.message || t.wrong)
       } else {
-        setCurrentFloor(Number(data?.progress?.current_floor ?? 1))
+        const maxFloor = Number(data?.progress?.current_floor ?? 1)
+        setCurrentFloor(maxFloor)
+
+        // При первой загрузке показываем самый дальний этаж.
+        // При повторных загрузках не сбрасываем этаж, который игрок выбрал в лифте.
+        setViewFloor(view => (floorsInitialized.current ? Math.min(view, maxFloor) : maxFloor))
+        floorsInitialized.current = true
 
         const done = (data?.quests ?? [])
           .filter((item: any) => item.status === 'completed')
@@ -806,6 +909,8 @@ export default function App() {
       }
     } else {
       setCurrentFloor(1)
+      setViewFloor(1)
+      floorsInitialized.current = false
 
       const localCompleted: string[] = JSON.parse(
         localStorage.getItem('thirteen-completed') || '[]'
@@ -835,13 +940,21 @@ export default function App() {
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
+
+      // Другой пользователь — начинаем с его самого дальнего этажа.
+      const uid = session?.user?.id ?? null
+      if (uid !== lastUserId.current) {
+        lastUserId.current = uid
+        floorsInitialized.current = false
+      }
+
       setTimeout(() => void loadGame(), 0)
     })
 
     return () => listener.subscription.unsubscribe()
   }, [loadGame])
 
-  const activeFloor = floors.find(floor => floor.id === currentFloor) ?? floors[0]
+  const activeFloor = floors.find(floor => floor.id === viewFloor) ?? floors[0]
   const floorQuests = activeFloor?.quests ?? []
 
   const questStatusClass = (slug: string) => {
@@ -853,6 +966,29 @@ export default function App() {
   const doneCount = floorQuests.filter(quest =>
     completed.includes(quest.slug)
   ).length
+
+  // Данные для лифта. Должны стоять до ранних return ниже (порядок хуков).
+  const floorProgress = useMemo(
+    () =>
+      Object.fromEntries(
+        floors.map(floor => {
+          const required = floor.quests.filter(quest => quest.is_required)
+          return [
+            floor.id,
+            {
+              done: required.filter(quest => completed.includes(quest.slug)).length,
+              total: required.length
+            }
+          ]
+        })
+      ),
+    [floors, completed]
+  )
+
+  const floorTitles = useMemo(
+    () => Object.fromEntries(floors.map(floor => [floor.id, floor.title])),
+    [floors]
+  )
 
   const login = async () => {
     if (!supabase) {
@@ -996,6 +1132,7 @@ export default function App() {
 
       setResult('success')
       setResultMessage(t.success)
+      audio.play('success')
 
       setFailed(old => {
         const next = old.filter(slug => slug !== activeQuest.slug)
@@ -1012,7 +1149,11 @@ export default function App() {
       })
 
       if (data?.progress?.current_floor) {
-        setCurrentFloor(Number(data.progress.current_floor))
+        const nextMax = Number(data.progress.current_floor)
+        // Если сервер открыл новый этаж — переходим на него, как и раньше.
+        // Если игрок перепроходит старый этаж, он остаётся на нём.
+        if (nextMax > currentFloor) setViewFloor(nextMax)
+        setCurrentFloor(nextMax)
       }
 
       await loadGame()
@@ -1024,6 +1165,7 @@ export default function App() {
       }
     } catch (error) {
       console.error('Minigame submission failed:', error)
+      audio.play('error')
 
       setFailed(old => {
         const next = old.includes(activeQuest.slug)
@@ -1512,6 +1654,8 @@ The End.`}
     )
   }
 
+  const hotspots = floorHotspots[viewFloor]
+
   return (
     <main className="game-shell">
       {!gameStarted ? (
@@ -1593,7 +1737,7 @@ The End.`}
               </span>
               <b>
                 {(lang === 'ru' ? 'ЭТАЖ ' : 'FLOOR ') +
-                  String(currentFloor).padStart(2, '0')}
+                  String(viewFloor).padStart(2, '0')}
               </b>
             </div>
             <button
@@ -1606,7 +1750,7 @@ The End.`}
             </button>
           </header>
 
-          <section className={`world-scene floor-scene floor-${currentFloor}`}>
+          <section className={`world-scene floor-scene floor-${viewFloor}`}>
             <div className="scene-image" />
             <div className="scene-atmosphere" />
             <div className="scene-topline">
@@ -1614,272 +1758,18 @@ The End.`}
               <span>RECORD 01</span>
             </div>
 
-            {currentFloor === 1 && (
+            {hotspots && (
               <div className="scene-hotspots">
-                <button className={`hotspot desk-hotspot${questStatusClass('inspect-reception')}`} onClick={() => openBySlug('inspect-reception')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'СТОЙКА' : 'RECEPTION'}</span>
-                </button>
-                <button className={`hotspot clerk-hotspot${questStatusClass('talk-to-clerk')}`} onClick={() => openBySlug('talk-to-clerk')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'АДМИНИСТРАТОР' : 'THE CLERK'}</span>
-                </button>
-                <button className={`hotspot lift-hotspot${questStatusClass('find-elevator-page')}`} onClick={() => openBySlug('find-elevator-page')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЛИФТ' : 'ELEVATOR'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 2 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot corridor-hotspot${questStatusClass('examine-corridor')}`} onClick={() => openBySlug('examine-corridor')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'НОМЕРА' : 'ROOM NUMBERS'}</span>
-                </button>
-                <button className={`hotspot room-hotspot${questStatusClass('check-room-1208')}`} onClick={() => openBySlug('check-room-1208')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">1208</span>
-                </button>
-                <button className={`hotspot whisper-hotspot${questStatusClass('follow-the-whisper')}`} onClick={() => openBySlug('follow-the-whisper')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ШЁПОТ' : 'WHISPER'}</span>
-                </button>
-                <button className={`hotspot wall-hotspot${questStatusClass('find-hidden-plan')}`} onClick={() => openBySlug('find-hidden-plan')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА' : 'WALL'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 3 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-the-floor-plan')}`} onClick={() => openBySlug('inspect-the-floor-plan')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ПЛАН ЭТАЖА' : 'FLOOR PLAN'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('enter-room-1313')}`} onClick={() => openBySlug('enter-room-1313')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">1313</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('read-tomorrows-entry')}`} onClick={() => openBySlug('read-tomorrows-entry')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ДНЕВНИК' : 'DIARY'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('find-the-original-guestbook')}`} onClick={() => openBySlug('find-the-original-guestbook')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'СТАРЫЙ ЖУРНАЛ' : 'GUESTBOOK'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 4 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('stair-wet-tracks')}`} onClick={() => openBySlug('stair-wet-tracks')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'МОКРЫЕ СЛЕДЫ' : 'WET FOOTPRINTS'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('inspect-fire-plan')}`} onClick={() => openBySlug('inspect-fire-plan')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ПОЖАРНАЯ СХЕМА' : 'FIRE PLAN'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('follow-stair-echo')}`} onClick={() => openBySlug('follow-stair-echo')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ШУМ ШАГОВ' : 'FOOTSTEPS'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('open-unmarked-door')}`} onClick={() => openBySlug('open-unmarked-door')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ДВЕРЬ БЕЗ НОМЕРА' : 'UNMARKED DOOR'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 5 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-guest-ledger')}`} onClick={() => openBySlug('inspect-guest-ledger')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ ГОСТЕЙ' : 'GUEST REGISTRY'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('restore-archive-recording')}`} onClick={() => openBySlug('restore-archive-recording')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ДИКТОФОН' : 'RECORDER'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('identify-unknown-guest')}`} onClick={() => openBySlug('identify-unknown-guest')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ФОТОГРАФИИ' : 'PHOTOGRAPHS'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('open-personal-file')}`} onClick={() => openBySlug('open-personal-file')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЛИЧНОЕ ДЕЛО' : 'PERSONAL FILE'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 6 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-shifting-numbers')}`} onClick={() => openBySlug('inspect-shifting-numbers')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ТАБЛИЧКИ' : 'DOOR SIGNS'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('rebuild-yesterdays-entry')}`} onClick={() => openBySlug('rebuild-yesterdays-entry')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ДНЕВНИК' : 'DIARY'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('identify-the-double')}`} onClick={() => openBySlug('identify-the-double')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЗЕРКАЛО' : 'MIRROR'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('unlock-tomorrows-room')}`} onClick={() => openBySlug('unlock-tomorrows-room')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'КОМНАТА' : 'THE ROOM'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 7 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-observation-monitors')}`} onClick={() => openBySlug('inspect-observation-monitors')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'МОНИТОРЫ' : 'MONITORS'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-night-shift')}`} onClick={() => openBySlug('reconstruct-night-shift')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ ОХРАНЫ' : 'SECURITY LOG'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('identify-the-observer')}`} onClick={() => openBySlug('identify-the-observer')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ФОТОГРАФИЯ' : 'PHOTOGRAPH'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('disable-observation-system')}`} onClick={() => openBySlug('disable-observation-system')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ТЕРМИНАЛ' : 'TERMINAL'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 8 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-staff-roster')}`} onClick={() => openBySlug('inspect-staff-roster')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ТАБЕЛЬ' : 'ROSTER'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-night-round')}`} onClick={() => openBySlug('reconstruct-night-round')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ СМЕНЫ' : 'SHIFT LOG'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('trace-service-elevator')}`} onClick={() => openBySlug('trace-service-elevator')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ПЛАН ПОМЕЩЕНИЙ' : 'FLOOR PLAN'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('open-staff-locker')}`} onClick={() => openBySlug('open-staff-locker')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ШКАФЧИК' : 'LOCKER'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 9 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('identify-erased-guest')}`} onClick={() => openBySlug('identify-erased-guest')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'СПИСОК ГОСТЕЙ' : 'GUEST LIST'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('trace-wall-voices')}`} onClick={() => openBySlug('trace-wall-voices')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ДИКТОФОН' : 'RECORDER'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('decode-hidden-message')}`} onClick={() => openBySlug('decode-hidden-message')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА' : 'THE WALL'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('answer-the-keeper')}`} onClick={() => openBySlug('answer-the-keeper')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ГОЛОС' : 'THE VOICE'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 10 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-windowless-room')}`} onClick={() => openBySlug('inspect-windowless-room')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЗАПЕЧАТАННЫЙ ПРОЁМ' : 'SEALED PASSAGE'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-light-signal')}`} onClick={() => openBySlug('reconstruct-light-signal')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЛАМПА' : 'THE LAMP'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('discover-hidden-room-number')}`} onClick={() => openBySlug('discover-hidden-room-number')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'НОМЕР ПОД КРАСКОЙ' : 'HIDDEN NUMBER'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('speak-with-the-echo')}`} onClick={() => openBySlug('speak-with-the-echo')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЭХО' : 'THE ECHO'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 11 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-patient-chart')}`} onClick={() => openBySlug('inspect-patient-chart')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'МЕДИЦИНСКАЯ КАРТА' : 'PATIENT FILE'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('reconstruct-heartbeat')}`} onClick={() => openBySlug('reconstruct-heartbeat')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'МОНИТОР' : 'HEART MONITOR'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('identify-patient-photo')}`} onClick={() => openBySlug('identify-patient-photo')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ФОТОГРАФИЯ' : 'PHOTOGRAPH'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('open-ward-thirteen')}`} onClick={() => openBySlug('open-ward-thirteen')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ПАЛАТА №13' : 'WARD 13'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 12 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('inspect-final-shift-log')}`} onClick={() => openBySlug('inspect-final-shift-log')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ЖУРНАЛ СМЕНЫ' : 'SHIFT LOG'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('restore-power-sequence')}`} onClick={() => openBySlug('restore-power-sequence')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'СИСТЕМА ПИТАНИЯ' : 'POWER SYSTEM'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('identify-night-guard')}`} onClick={() => openBySlug('identify-night-guard')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'МОНИТОР ОХРАНЫ' : 'SECURITY MONITOR'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('unlock-thirteenth-elevator')}`} onClick={() => openBySlug('unlock-thirteenth-elevator')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ПАНЕЛЬ ЛИФТА' : 'ELEVATOR PANEL'}</span>
-                </button>
-              </div>
-            )}
-
-            {currentFloor === 13 && (
-              <div className="scene-hotspots">
-                <button className={`hotspot map-hotspot${questStatusClass('find-room-without-door')}`} onClick={() => openBySlug('find-room-without-door')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'СТЕНА БЕЗ ДВЕРИ' : 'DOORLESS WALL'}</span>
-                </button>
-                <button className={`hotspot room1313-hotspot${questStatusClass('read-guest-archive')}`} onClick={() => openBySlug('read-guest-archive')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'АРХИВ ГОСТЕЙ' : 'GUEST ARCHIVE'}</span>
-                </button>
-                <button className={`hotspot diary-hotspot${questStatusClass('rebuild-elevator-message')}`} onClick={() => openBySlug('rebuild-elevator-message')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ГОЛОС ИЗ ЛИФТА' : 'ELEVATOR VOICE'}</span>
-                </button>
-                <button className={`hotspot book-hotspot${questStatusClass('make-final-choice')}`} onClick={() => openBySlug('make-final-choice')}>
-                  <span className="hotspot-ring" />
-                  <span className="hotspot-label">{lang === 'ru' ? 'ПОСЛЕДНЯЯ ЗАПИСЬ' : 'FINAL RECORD'}</span>
-                </button>
+                {hotspots.map(spot => (
+                  <button
+                    key={spot.slug}
+                    className={`hotspot ${spot.cls}${questStatusClass(spot.slug)}`}
+                    onClick={() => openBySlug(spot.slug)}
+                  >
+                    <span className="hotspot-ring" />
+                    <span className="hotspot-label">{lang === 'ru' ? spot.ru : spot.en}</span>
+                  </button>
+                ))}
               </div>
             )}
 
@@ -1932,7 +1822,7 @@ The End.`}
           </nav>
 
           <AnimatePresence>
-            {tab !== 'story' && (
+            {tab !== 'story' && tab !== 'floors' && (
               <motion.div
                 className="game-overlay"
                 initial={{ opacity: 0 }}
@@ -1949,7 +1839,7 @@ The End.`}
                 >
                   <div className="panel-heading">
                     <span>
-                      {tab === 'journal' ? 'PERSONAL NOTES' : tab === 'inventory' ? 'COLLECTED ITEMS' : 'THE BUILDING'}
+                      {tab === 'journal' ? 'PERSONAL NOTES' : 'COLLECTED ITEMS'}
                     </span>
                     <button className="round-control" onClick={() => setTab('story')}>
                       <X size={17} />
@@ -1985,38 +1875,22 @@ The End.`}
                       ))}
                     </>
                   )}
-
-                  {tab === 'floors' && (
-                    <>
-                      <h2>{lang === 'ru' ? 'Лифтовая панель' : 'Elevator panel'}</h2>
-                      <p className="panel-empty">
-                        {lang === 'ru' ? 'Некоторые кнопки не должны гореть.' : 'Some buttons should not be lit.'}
-                      </p>
-                      <div className="elevator-grid">
-                        {Array.from({ length: 13 }, (_, index) => {
-                          const floorNumber = index + 1
-                          const unlocked = floorNumber <= currentFloor
-                          return (
-                            <button
-                              key={floorNumber}
-                              disabled={!unlocked}
-                              className={floorNumber === currentFloor ? 'current-floor' : ''}
-                              onClick={() => {
-                                setCurrentFloor(floorNumber)
-                                setTab('story')
-                              }}
-                            >
-                              {String(floorNumber).padStart(2, '0')}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </>
-                  )}
                 </motion.section>
               </motion.div>
             )}
           </AnimatePresence>
+
+          {tab === 'floors' && (
+            <Elevator
+              lang={lang}
+              maxFloor={currentFloor}
+              viewFloor={viewFloor}
+              progress={floorProgress}
+              titles={floorTitles}
+              onTravel={setViewFloor}
+              onClose={() => setTab('story')}
+            />
+          )}
         </>
       )}
 
@@ -2052,6 +1926,7 @@ The End.`}
                   ENGLISH
                 </button>
               </div>
+              <SoundSettings lang={lang} />
               <div className="account-line">
                 <span>ACCOUNT</span>
                 <small>{user?.email ?? 'Guest'}</small>
@@ -2089,7 +1964,7 @@ The End.`}
             >
               <div className="minigame-top">
                 <span className="eyebrow">
-                  {t.evidence} · {String(currentFloor).padStart(2, '0')}
+                  {t.evidence} · {String(viewFloor).padStart(2, '0')}
                 </span>
                 <button className="icon-button" onClick={closeQuest}>
                   <X size={18} />
