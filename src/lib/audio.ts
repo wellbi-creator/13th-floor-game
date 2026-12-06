@@ -51,6 +51,7 @@ class AudioManager {
   private whiteBuf: AudioBuffer | null = null
   private ambient: Stoppable | null = null
   private hum: Stoppable | null = null
+  private radio: { level: (value: number) => void; stop: () => void } | null = null
   private wantAmbient = false
   private prefs: AudioPrefs = loadPrefs()
   private listeners = new Set<() => void>()
@@ -382,6 +383,49 @@ class AudioManager {
       scuff.start(when)
       scuff.stop(when + 0.12)
     }
+  }
+
+  /** Щелчок клавиши печатной машинки. */
+  clack() {
+    if (!this.ready) return
+    this.tone(1900, 0.03, 'square', 0.07)
+    this.tone(240, 0.07, 'sine', 0.22, 0, 120)
+    this.noise(0.04, 'highpass', 3500, 5000, 0.1)
+  }
+
+  /** Радиопомехи. Громкость задаётся отдельно через setStatic. */
+  startStatic() {
+    if (!this.ready || this.radio) return
+    const ctx = this.ctx!
+    const src = ctx.createBufferSource()
+    src.buffer = this.whiteBuffer()
+    src.loop = true
+    const band = ctx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.value = 2600
+    band.Q.value = 0.6
+    const gain = ctx.createGain()
+    gain.gain.value = 0
+    src.connect(band)
+    band.connect(gain)
+    gain.connect(this.master!)
+    src.start()
+    this.radio = {
+      level: value => gain.gain.setTargetAtTime(Math.max(0, Math.min(1, value)) * 0.3, ctx.currentTime, 0.05),
+      stop: () => {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.04)
+        src.stop(ctx.currentTime + 0.3)
+      }
+    }
+  }
+
+  setStatic(level: number) {
+    this.radio?.level(level)
+  }
+
+  stopStatic() {
+    this.radio?.stop()
+    this.radio = null
   }
 
   /** Гул шахты, пока лифт едет. */
