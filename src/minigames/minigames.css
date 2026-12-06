@@ -1452,3 +1452,367 @@
 .mg-info.compact {
   min-height: 0;
 }
+
+/* =====================  ЭТАЖ 5  ===================== */
+
+/* ----- журнал гостей ----- */
+
+.mg-ledger {
+  margin: 10px 0 4px;
+  padding: 14px 12px 8px;
+  background:
+    repeating-linear-gradient(0deg, rgba(90, 70, 40, .1) 0 1px, transparent 1px 28px),
+    #cbbfa6;
+  color: #2a2016;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .5), inset 0 0 36px rgba(90, 70, 40, .22);
+}
+
+.mg-ledger h4 {
+  margin: 0 0 8px;
+  color: #6a5530;
+  font: 600 10px 'Manrope', sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.mg-ledger-head,
+.mg-ledger-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.25fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.mg-ledger-head {
+  padding: 0 4px 4px;
+  border-bottom: 1px solid rgba(90, 70, 40, .5);
+  color: #6a5530;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.mg-ledger-row {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(90, 70, 40, .22);
+  background: transparent;
+  color: #2a2016;
+  text-align: left;
+  font: italic 500 17px 'Cormorant Garamond', serif;
+}
+
+.mg-ledger-row.ghost {
+  opacity: .5;
+}
+
+.mg-ledger-row.sel {
+  background: rgba(164, 76, 67, .18);
+  box-shadow: inset 3px 0 0 #a44c43;
+}
+
+.mg-outstamp {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 4px;
+  border: 1px solid #8a3a36;
+  color: #8a3a36;
+  font: 700 8px 'Manrope', sans-serif;
+  letter-spacing: 1px;
+  transform: rotate(-4deg);
+}
+
+/* ----- радиоприёмник ----- */
+
+.mg-radio {
+  margin: 10px 0 6px;
+  padding: 14px 14px 10px;
+  border: 1px solid #4a3a28;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #2a2118, #17110d);
+  box-shadow: inset 0 1px 0 rgba(255, 235, 200, .06), 0 10px 28px rgba(0, 0, 0, .5);
+}
+
+.mg-radio-display {
+  min-height: 108px;
+  padding: 10px 12px;
+  border: 1px solid #2c261f;
+  background: #050403;
+  box-shadow: inset 0 0 16px #000;
+}
+
+.mg-radio-freq {
+  display: block;
+  margin-bottom: 8px;
+  color: #ffb45c;
+  font: 600 22px 'Manrope', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgba(255, 150, 60, .6);
+}
+
+.mg-radio-display p {
+  margin: 0;
+  color: #6f8f6a;
+  font: 500 14px/1.45 'Manrope', sans-serif;
+  letter-spacing: .5px;
+  word-break: break-word;
+}
+
+.mg-radio-display p.locked {
+  color: #c4d2a4;
+  text-shadow: 0 0 8px rgba(125, 151, 87, .5);
+}
+
+.mg-tuner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mg-tuner input[type='range'] {
+  flex: 1;
+  height: 44px;
+  background: transparent;
+  accent-color: #e0c68f;
+  touch-action: pan-y;
+}
+
+.mg-nudge {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(185, 154, 101, .35);
+  background: rgba(255, 255, 255, .03);
+  color: #e0c68f;
+  font-size: 13px;
+}
+
+.mg-scale {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 52px;
+  color: #6e6558;
+  font-size: 9px;
+}
+
+/* ----- рамки под стеклом ----- */
+
+.mg-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+.mg-photoframe {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  border: 5px solid #3a2a1c;
+  outline: 1px solid #6a5530;
+  background: #14110e;
+}
+
+.mg-photoframe.sel {
+  outline: 2px solid #e0c68f;
+  outline-offset: 3px;
+  box-shadow: 0 0 16px rgba(224, 198, 143, .4);
+}
+
+.mg-photo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #3a3228, #1b1712);
+}
+
+.mg-photoframe.empty .mg-photo {
+  background: repeating-linear-gradient(45deg, #2a241c 0 4px, #231e17 4px 8px);
+}
+
+.mg-photoframe.mirror .mg-photo {
+  background: radial-gradient(circle at 50% 60%, #2a2823, #14120f);
+}
+
+.mg-man {
+  position: absolute;
+  inset: 8% 10% 0;
+  width: 80%;
+  height: 92%;
+}
+
+.mg-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mg-glass i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 46%, transparent 62%);
+}
+
+.mg-glass svg {
+  position: absolute;
+  inset: 8% 10% 0;
+  width: 80%;
+  height: 92%;
+}
+
+.mg-lampbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 2px;
+  color: #a79a89;
+  font-size: 10px;
+}
+
+.mg-lampbar input {
+  flex: 1;
+  height: 44px;
+  background: transparent;
+  accent-color: #e0c68f;
+  touch-action: pan-y;
+}
+
+/* ----- ящик и машинка ----- */
+
+.mg-drawer {
+  position: relative;
+  height: 110px;
+  margin: 10px 0 8px;
+}
+
+.mg-drawer-front {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px solid #1a1f24;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #4a535b, #2c3238);
+  transition: transform .8s cubic-bezier(.6, 0, .3, 1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .5);
+}
+
+.mg-drawer.open .mg-drawer-front {
+  transform: translateY(78%);
+}
+
+.mg-drawer-plate {
+  max-width: 82%;
+  padding: 4px 10px;
+  border: 1px solid #6a5530;
+  background: #cbbfa6;
+  color: #2a2016;
+  font: italic 500 14px/1.25 'Cormorant Garamond', serif;
+  text-align: center;
+}
+
+.mg-drawer-lock {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #1a1f24;
+  box-shadow: 0 0 0 3px #8a7650;
+}
+
+.mg-drawer-file {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  bottom: 0;
+  background: #b9a984;
+  border: 1px solid #8a7a5a;
+}
+
+.mg-paper {
+  padding: 12px 16px;
+  background:
+    repeating-linear-gradient(0deg, rgba(90, 70, 40, .08) 0 1px, transparent 1px 22px),
+    #cbbfa6;
+  color: #2a2016;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+}
+
+.mg-paper-head {
+  display: block;
+  color: #6a5530;
+  font: 500 11px 'Courier New', monospace;
+  letter-spacing: 3px;
+}
+
+.mg-typed {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  font: 700 30px 'Courier New', monospace;
+}
+
+.mg-typed.wrong {
+  color: #8a3a36;
+  animation: mg-flash-red .5s;
+}
+
+.mg-typewriter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 2px;
+  touch-action: manipulation;
+}
+
+.mg-trow {
+  display: flex;
+  gap: 10px;
+}
+
+.mg-tkey {
+  width: 54px;
+  height: 54px;
+  border: 3px solid #5a5f64;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2f3338, #101214 75%);
+  color: #e8e0cc;
+  font: 700 21px 'Courier New', monospace;
+  box-shadow: 0 4px 0 #050606;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mg-tkey:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #050606;
+}
+
+.mg-tspace {
+  width: 220px;
+  height: 44px;
+  border: 2px solid #5a5f64;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #2a2e32, #121416);
+  color: #b8b2a2;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-drawer-front {
+    transition: none !important;
+  }
+}
