@@ -8,6 +8,8 @@ type FooterProps = {
   canSubmit: boolean
   submitLabel: string
   onSubmit: () => void
+  /** Не показывать кнопку отправки (ответ уходит сам, когда игрок закончил). */
+  hideSubmit?: boolean
   onClose: () => void
 }
 
@@ -41,6 +43,7 @@ export function MiniFooter({
   canSubmit,
   submitLabel,
   onSubmit,
+  hideSubmit,
   onClose
 }: FooterProps) {
   const t = text[lang]
@@ -53,10 +56,12 @@ export function MiniFooter({
       )}
 
       {result !== 'success' ? (
-        <button className="primary" onClick={onSubmit} disabled={busy || !canSubmit}>
-          {busy ? t.checking : submitLabel}
-          <Chevron />
-        </button>
+        hideSubmit ? null : (
+          <button className="primary" onClick={onSubmit} disabled={busy || !canSubmit}>
+            {busy ? t.checking : submitLabel}
+            <Chevron />
+          </button>
+        )
       ) : (
         <button className="primary" onClick={onClose}>
           {t.next}
