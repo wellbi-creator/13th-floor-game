@@ -1816,3 +1816,272 @@
     transition: none !important;
   }
 }
+
+/* =====================  ЭТАЖ 6  ===================== */
+
+/* ----- номера и отражения ----- */
+
+.mg-doors6 {
+  margin: 10px 0 4px;
+  border: 1px solid rgba(185, 154, 101, .22);
+  background: linear-gradient(180deg, #17120e, #0d0a08);
+}
+
+.mg-doors6-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 8px 14px;
+  color: #8a7e6a;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.mg-row6 {
+  width: 100%;
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 0;
+  border-top: 1px solid rgba(185, 154, 101, .12);
+  background: transparent;
+  text-align: left;
+}
+
+.mg-row6.sel {
+  background: rgba(185, 154, 101, .12);
+  box-shadow: inset 3px 0 0 #e0c68f;
+}
+
+.mg-plate6 {
+  justify-self: start;
+  padding: 4px 10px;
+  border: 1px solid #6a5530;
+  background: linear-gradient(180deg, #c7a972, #9a7b48);
+  color: #2a1d0e;
+  font: 600 18px Georgia, serif;
+  letter-spacing: 3px;
+}
+
+.mg-reflect {
+  justify-self: start;
+  color: #9db0c0;
+  font: 600 18px Georgia, serif;
+  letter-spacing: 3px;
+  transform: scaleY(-1);
+  filter: blur(.7px);
+  opacity: .75;
+  text-shadow: 0 2px 8px rgba(157, 176, 192, .45);
+}
+
+/* ----- страницы дневника ----- */
+
+.mg-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+
+.mg-page {
+  display: grid;
+  grid-template-columns: 22px 72px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px 8px 10px;
+  background:
+    repeating-linear-gradient(0deg, rgba(90, 70, 40, .09) 0 1px, transparent 1px 22px),
+    #cbbfa6;
+  color: #2a2016;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+}
+
+.mg-pagenum {
+  color: #6a5530;
+  font: 600 18px Georgia, serif;
+}
+
+.mg-sketch svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mg-pagetext {
+  font: italic 500 17px/1.3 'Cormorant Garamond', serif;
+}
+
+.mg-movers {
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-movers button {
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: #2a2016;
+  font-size: 15px;
+}
+
+.mg-movers button:disabled {
+  opacity: .22;
+}
+
+/* ----- отражения ----- */
+
+.mg-stage {
+  position: relative;
+  height: 96px;
+  margin: 10px 0 8px;
+  border: 1px solid rgba(185, 154, 101, .22);
+  background:
+    linear-gradient(180deg, #1a1511 0 76%, #0c0907 76%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+}
+
+.mg-stage-label {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  color: #6f6558;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.mg-fig {
+  position: absolute;
+  bottom: 22%;
+  width: 28px;
+  height: 52px;
+  transform: translateX(-50%);
+  fill: #cbbfa6;
+  pointer-events: none;
+}
+
+.mg-fig.dark {
+  fill: #050403;
+  opacity: .85;
+}
+
+.mg-mirrors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mg-mirror {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  border: 4px solid #4a3622;
+  outline: 1px solid #6a5530;
+  background: linear-gradient(180deg, #2b3138, #14181c);
+  color: #8a96a0;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.mg-mirror.wall {
+  border-color: #2a2e32;
+  background: linear-gradient(180deg, #3a3a36, #22221f);
+}
+
+.mg-mirror .mg-fig {
+  bottom: 24%;
+  width: 22px;
+  height: 42px;
+}
+
+.mg-mirror span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  text-align: center;
+}
+
+.mg-mirror.sel {
+  outline: 2px solid #e0c68f;
+  outline-offset: 3px;
+  box-shadow: 0 0 16px rgba(224, 198, 143, .4);
+}
+
+/* ----- 24-часовые часы ----- */
+
+.mg-clockrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+
+.mg-dial24 {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mg-dial24.small {
+  flex: 1;
+  max-width: 30%;
+}
+
+.mg-clockbox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mg-clockdrag {
+  flex: 1;
+  max-width: 220px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mg-timeout {
+  min-width: 104px;
+  padding: 10px 8px;
+  border: 1px solid #3a3228;
+  background: #050403;
+  color: #ffb45c;
+  font: 600 30px 'Manrope', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(255, 150, 60, .6);
+}
+
+.mg-timeout.wrong {
+  border-color: #a44c43;
+  color: #e3a9a0;
+  text-shadow: none;
+}
+
+.mg-timeout.ok {
+  border-color: #7d9757;
+  color: #c4d2a4;
+  text-shadow: 0 0 10px rgba(125, 151, 87, .5);
+}
+
+.mg-clockbtns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.mg-clockbtns .mg-chip {
+  margin: 0;
+  padding: 0 4px;
+}
