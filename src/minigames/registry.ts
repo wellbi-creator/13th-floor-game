@@ -11,6 +11,10 @@ import PlanCompare from './PlanCompare'
 import CombinationLock from './CombinationLock'
 import DiaryPages from './DiaryPages'
 import StudyRoom from './StudyRoom'
+import StairTracks from './StairTracks'
+import DraftWall from './DraftWall'
+import StairEcho from './StairEcho'
+import RotaryDoor from './RotaryDoor'
 
 /**
  * Игровые сцены по slug задания. Если slug здесь нет, App показывает
@@ -30,5 +34,10 @@ export const miniGameScenes: Record<string, ComponentType<MiniGameProps>> = {
   'inspect-the-floor-plan': PlanCompare,
   'enter-room-1313': CombinationLock,
   'read-tomorrows-entry': DiaryPages,
-  'find-the-original-guestbook': StudyRoom
+  'find-the-original-guestbook': StudyRoom,
+  // этаж 4
+  'stair-wet-tracks': StairTracks,
+  'inspect-fire-plan': DraftWall,
+  'follow-stair-echo': StairEcho,
+  'open-unmarked-door': RotaryDoor
 }
