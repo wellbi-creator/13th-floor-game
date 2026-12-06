@@ -15,6 +15,10 @@ import StairTracks from './StairTracks'
 import DraftWall from './DraftWall'
 import StairEcho from './StairEcho'
 import RotaryDoor from './RotaryDoor'
+import GuestLedger from './GuestLedger'
+import RadioTuner from './RadioTuner'
+import GlassReflections from './GlassReflections'
+import TypewriterDrawer from './TypewriterDrawer'
 
 /**
  * Игровые сцены по slug задания. Если slug здесь нет, App показывает
@@ -39,5 +43,10 @@ export const miniGameScenes: Record<string, ComponentType<MiniGameProps>> = {
   'stair-wet-tracks': StairTracks,
   'inspect-fire-plan': DraftWall,
   'follow-stair-echo': StairEcho,
-  'open-unmarked-door': RotaryDoor
+  'open-unmarked-door': RotaryDoor,
+  // этаж 5
+  'inspect-guest-ledger': GuestLedger,
+  'restore-archive-recording': RadioTuner,
+  'identify-unknown-guest': GlassReflections,
+  'open-personal-file': TypewriterDrawer
 }
