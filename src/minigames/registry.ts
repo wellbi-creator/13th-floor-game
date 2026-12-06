@@ -7,6 +7,10 @@ import CorridorNumbers from './CorridorNumbers'
 import DoorKeypad from './DoorKeypad'
 import WhisperWall from './WhisperWall'
 import HiddenPanels from './HiddenPanels'
+import PlanCompare from './PlanCompare'
+import CombinationLock from './CombinationLock'
+import DiaryPages from './DiaryPages'
+import StudyRoom from './StudyRoom'
 
 /**
  * Игровые сцены по slug задания. Если slug здесь нет, App показывает
@@ -21,5 +25,10 @@ export const miniGameScenes: Record<string, ComponentType<MiniGameProps>> = {
   'examine-corridor': CorridorNumbers,
   'check-room-1208': DoorKeypad,
   'follow-the-whisper': WhisperWall,
-  'find-hidden-plan': HiddenPanels
+  'find-hidden-plan': HiddenPanels,
+  // этаж 3
+  'inspect-the-floor-plan': PlanCompare,
+  'enter-room-1313': CombinationLock,
+  'read-tomorrows-entry': DiaryPages,
+  'find-the-original-guestbook': StudyRoom
 }
