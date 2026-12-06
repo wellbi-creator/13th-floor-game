@@ -19,6 +19,10 @@ import GuestLedger from './GuestLedger'
 import RadioTuner from './RadioTuner'
 import GlassReflections from './GlassReflections'
 import TypewriterDrawer from './TypewriterDrawer'
+import ShiftingNumbers from './ShiftingNumbers'
+import DiaryReorder from './DiaryReorder'
+import MirrorDouble from './MirrorDouble'
+import ClockSet from './ClockSet'
 
 /**
  * Игровые сцены по slug задания. Если slug здесь нет, App показывает
@@ -48,5 +52,10 @@ export const miniGameScenes: Record<string, ComponentType<MiniGameProps>> = {
   'inspect-guest-ledger': GuestLedger,
   'restore-archive-recording': RadioTuner,
   'identify-unknown-guest': GlassReflections,
-  'open-personal-file': TypewriterDrawer
+  'open-personal-file': TypewriterDrawer,
+  // этаж 6
+  'inspect-shifting-numbers': ShiftingNumbers,
+  'rebuild-yesterdays-entry': DiaryReorder,
+  'identify-the-double': MirrorDouble,
+  'unlock-tomorrows-room': ClockSet
 }
