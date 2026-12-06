@@ -9,6 +9,7 @@ import { isSupabaseConfigured, supabase } from './lib/supabase'
 import { audio } from './lib/audio'
 import Elevator from './components/Elevator'
 import SoundSettings from './components/SoundSettings'
+import { miniGameScenes } from './minigames/registry'
 
 type Lang = 'ru' | 'en'
 type Tab = 'story' | 'journal' | 'inventory' | 'floors'
@@ -802,14 +803,15 @@ export default function App() {
     localStorage.setItem('thirteen-language', lang)
   }, [lang])
 
-  const loadGame = useCallback(async () => {
+  const loadGame = useCallback(async (silent = false) => {
     if (!supabase) {
       setLoading(false)
       setMessage('Supabase is not configured')
       return
     }
 
-    setLoading(true)
+    // silent: обновление без экрана загрузки, чтобы не сбрасывать открытое задание
+    if (!silent) setLoading(true)
 
     const [{ data: rows, error }, { data: sessionData }] = await Promise.all([
       supabase
@@ -943,12 +945,14 @@ export default function App() {
 
       // Другой пользователь — начинаем с его самого дальнего этажа.
       const uid = session?.user?.id ?? null
-      if (uid !== lastUserId.current) {
+      const userChanged = uid !== lastUserId.current
+      if (userChanged) {
         lastUserId.current = uid
         floorsInitialized.current = false
       }
 
-      setTimeout(() => void loadGame(), 0)
+      // Обновление токена или возврат во вкладку не должны сбрасывать игру на экран загрузки.
+      setTimeout(() => void loadGame(!userChanged), 0)
     })
 
     return () => listener.subscription.unsubscribe()
@@ -1101,6 +1105,12 @@ export default function App() {
             ? selected[0] ?? ''
             : answer.trim().toUpperCase()
 
+    await sendAnswer(submitted)
+  }
+
+  // Отправка готового ответа на сервер. Её вызывают и старые задания, и игровые сцены.
+  const sendAnswer = async (submitted: string) => {
+    if (!activeQuest || !activeFloor || !supabase) return
     if (!submitted) return
 
     setBusy(true)
@@ -1156,7 +1166,7 @@ export default function App() {
         setCurrentFloor(nextMax)
       }
 
-      await loadGame()
+      await loadGame(true)
 
       if (activeQuest.slug === 'make-final-choice') {
         closeQuest()
@@ -1184,6 +1194,26 @@ export default function App() {
 
   const renderMiniGame = () => {
     if (!activeQuest) return null
+
+    // Игровая сцена, если для задания она уже сделана
+    const Scene = miniGameScenes[activeQuest.slug]
+    if (Scene) {
+      return (
+        <Scene
+          key={activeQuest.slug}
+          lang={lang}
+          busy={busy}
+          result={result}
+          message={resultMessage}
+          onSubmit={answer => void sendAnswer(answer)}
+          onResetResult={() => {
+            setResult(null)
+            setResultMessage('')
+          }}
+          onClose={closeQuest}
+        />
+      )
+    }
 
     const game = miniGames[activeQuest.slug]
     if (!game) return <p>{t.wrong}</p>
