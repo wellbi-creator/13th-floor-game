@@ -9,6 +9,7 @@ import { isSupabaseConfigured, supabase } from './lib/supabase'
 import { audio } from './lib/audio'
 import Elevator from './components/Elevator'
 import SoundSettings from './components/SoundSettings'
+import MainMenu from './components/MainMenu'
 import { miniGameScenes } from './minigames/registry'
 
 type Lang = 'ru' | 'en'
@@ -1689,72 +1690,24 @@ The End.`}
   return (
     <main className="game-shell">
       {!gameStarted ? (
-        <motion.section
-          className="title-screen"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <div className="title-grain" />
-          <div className="title-topline">
-            <span>AN INTERACTIVE NIGHTMARE</span>
-            <span>EST. 1927</span>
-          </div>
-          <div className="title-emblem">
-            <span>13</span>
-            <i />
-          </div>
-          <div className="title-copy">
-            <p className="title-kicker">
-              {lang === 'ru'
-                ? 'НЕ ВСЁ, ЧТО ИСЧЕЗЛО, ЗАБЫТО'
-                : 'NOT EVERYTHING LOST IS FORGOTTEN'}
-            </p>
-            <h1>
-              {lang === 'ru'
-                ? <>13 этаж<br /><em>не существует</em></>
-                : <>THE 13TH FLOOR<br /><em>DOES NOT EXIST</em></>}
-            </h1>
-            <p className="title-sub">
-              {lang === 'ru'
-                ? 'Некоторые двери лучше не открывать.'
-                : 'Some doors are better left unopened.'}
-            </p>
-          </div>
-          <div className="title-actions">
-            <button
-              className="game-primary"
-              onClick={() => {
-                setGameStarted(true)
-                setTab('story')
-                setSettings(false)
-              }}
-            >
-              <span>{t.continue}</span>
-              <ChevronRight size={18} />
-            </button>
-            <button
-              className="game-secondary"
-              onClick={() => {
-                setGameStarted(true)
-                setTab('story')
-              }}
-            >
-              {t.newGame}
-            </button>
-            <button
-              className="title-settings"
-              onClick={() => setSettings(true)}
-              aria-label={t.settings}
-              title={t.settings}
-            >
-              <SettingsIcon size={19} />
-            </button>
-          </div>
-          <div className="title-bottom">
-            <span>NO SUCH FLOOR</span>
-            <span>V 1.0.13</span>
-          </div>
-        </motion.section>
+        <MainMenu
+          lang={lang}
+          hasProgress={completed.length > 0}
+          floor={viewFloor}
+          cloud={isSupabaseConfigured}
+          signedIn={Boolean(user)}
+          onPlay={() => {
+            setGameStarted(true)
+            setTab('story')
+            setSettings(false)
+          }}
+          onFloors={() => {
+            setGameStarted(true)
+            setSettings(false)
+            setTab('floors')
+          }}
+          onSettings={() => setSettings(true)}
+        />
       ) : (
         <>
           <header className="game-topbar">
