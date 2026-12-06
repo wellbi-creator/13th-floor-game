@@ -314,6 +314,76 @@ class AudioManager {
     }
   }
 
+  private panner(value: number): AudioNode {
+    const ctx = this.ctx!
+    if (typeof ctx.createStereoPanner === 'function') {
+      const node = ctx.createStereoPanner()
+      node.pan.value = value
+      node.connect(this.master!)
+      return node
+    }
+    const gain = ctx.createGain()
+    gain.connect(this.master!)
+    return gain
+  }
+
+  /** Шаги на лестнице: слева, справа или сверху (глуше, с эхом). */
+  step(dir: 'UP' | 'LEFT' | 'RIGHT') {
+    if (!this.ready) return
+    const ctx = this.ctx!
+    const t = ctx.currentTime
+    const up = dir === 'UP'
+    const out = this.panner(dir === 'LEFT' ? -0.9 : dir === 'RIGHT' ? 0.9 : 0)
+
+    let sink: AudioNode = out
+    if (up) {
+      const lp = ctx.createBiquadFilter()
+      lp.type = 'lowpass'
+      lp.frequency.value = 520
+      const delay = ctx.createDelay(1)
+      delay.delayTime.value = 0.3
+      const feedback = ctx.createGain()
+      feedback.gain.value = 0.42
+      lp.connect(out)
+      lp.connect(delay)
+      delay.connect(feedback)
+      feedback.connect(delay)
+      delay.connect(out)
+      sink = lp
+    }
+
+    for (let k = 0; k < 2; k++) {
+      const when = t + k * 0.27
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(up ? 120 : 90, when)
+      osc.frequency.exponentialRampToValueAtTime(55, when + 0.16)
+      gain.gain.setValueAtTime(0.0001, when)
+      gain.gain.exponentialRampToValueAtTime(up ? 0.5 : 0.55, when + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.2)
+      osc.connect(gain)
+      gain.connect(sink)
+      osc.start(when)
+      osc.stop(when + 0.25)
+
+      const scuff = ctx.createBufferSource()
+      scuff.buffer = this.whiteBuffer()
+      const band = ctx.createBiquadFilter()
+      band.type = 'lowpass'
+      band.frequency.value = 900
+      const sg = ctx.createGain()
+      sg.gain.setValueAtTime(0.0001, when)
+      sg.gain.exponentialRampToValueAtTime(0.18, when + 0.012)
+      sg.gain.exponentialRampToValueAtTime(0.0001, when + 0.09)
+      scuff.connect(band)
+      band.connect(sg)
+      sg.connect(sink)
+      scuff.start(when)
+      scuff.stop(when + 0.12)
+    }
+  }
+
   /** Гул шахты, пока лифт едет. */
   startHum() {
     if (!this.ready || this.hum) return
