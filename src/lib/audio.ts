@@ -48,6 +48,7 @@ class AudioManager {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
   private noiseBuf: AudioBuffer | null = null
+  private whiteBuf: AudioBuffer | null = null
   private ambient: Stoppable | null = null
   private hum: Stoppable | null = null
   private wantAmbient = false
@@ -164,6 +165,17 @@ class AudioManager {
     return buffer
   }
 
+  private whiteBuffer(): AudioBuffer {
+    if (this.whiteBuf) return this.whiteBuf
+    const ctx = this.ctx!
+    const length = ctx.sampleRate
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1
+    this.whiteBuf = buffer
+    return buffer
+  }
+
   private tone(
     freq: number,
     dur: number,
@@ -249,6 +261,56 @@ class AudioManager {
         this.tone(95, 0.7, 'sawtooth', 0.05, 0, 150)
         this.noise(0.7, 'bandpass', 500, 1400, 0.05)
         break
+    }
+  }
+
+  /** Шёпот из-за стены. side: слева или справа (стерео, если устройство умеет). */
+  whisper(side: 'L' | 'R') {
+    if (!this.ready) return
+    const ctx = this.ctx!
+    const t = ctx.currentTime
+    const src = ctx.createBufferSource()
+    src.buffer = this.whiteBuffer()
+    src.loop = true
+    const band = ctx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.Q.value = 2.2
+    band.frequency.setValueAtTime(1500, t)
+    band.frequency.linearRampToValueAtTime(2900, t + 0.75)
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(0.7, t + 0.12)
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.3)
+    gain.gain.exponentialRampToValueAtTime(0.6, t + 0.45)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85)
+    src.connect(band)
+    band.connect(gain)
+    if (typeof ctx.createStereoPanner === 'function') {
+      const pan = ctx.createStereoPanner()
+      pan.pan.value = side === 'L' ? -0.9 : 0.9
+      gain.connect(pan)
+      pan.connect(this.master!)
+    } else {
+      gain.connect(this.master!)
+    }
+    src.start(t)
+    src.stop(t + 0.9)
+  }
+
+  /** Стук по поверхности: дерево, металл или пустота за стеной. */
+  knock(kind: 'wood' | 'metal' | 'hollow') {
+    if (!this.ready) return
+    if (kind === 'wood') {
+      this.tone(150, 0.14, 'sine', 0.35, 0, 90)
+      this.noise(0.05, 'lowpass', 900, 500, 0.12)
+    } else if (kind === 'metal') {
+      this.tone(820, 0.6, 'triangle', 0.18)
+      this.tone(1230, 0.4, 'sine', 0.08)
+      this.noise(0.03, 'highpass', 3000, 4000, 0.08)
+    } else {
+      this.tone(92, 0.4, 'sine', 0.4, 0, 60)
+      this.noise(0.25, 'bandpass', 220, 140, 0.16)
+      this.tone(88, 0.5, 'sine', 0.16, 0.2, 55)
     }
   }
 
