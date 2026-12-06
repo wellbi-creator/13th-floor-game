@@ -1,0 +1,583 @@
+/* Главное меню: камера наблюдения в коридоре отеля. */
+
+.mm {
+  --brass: #b99a65;
+  --brass-hi: #e0c68f;
+  --px: 0;
+  --py: 0;
+
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #060505;
+  color: #e8dfd1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* ----- сцена ----- */
+
+.mm-scene {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+}
+
+.mm-parallax {
+  position: absolute;
+  inset: -4%;
+  transition: transform .5s ease-out;
+}
+
+.mm-p-near {
+  transform: translate3d(calc(var(--px) * -9px), calc(var(--py) * -6px), 0);
+}
+
+.mm-p-fog {
+  transform: translate3d(calc(var(--px) * 14px), calc(var(--py) * 8px), 0);
+}
+
+.mm-p-dust {
+  transform: translate3d(calc(var(--px) * 24px), calc(var(--py) * 14px), 0);
+}
+
+.mm-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+  animation: mm-dolly 34s ease-in-out infinite alternate;
+}
+
+@keyframes mm-dolly {
+  from { transform: scale(1) translateX(-6px); }
+  to { transform: scale(1.14) translateX(8px); }
+}
+
+.mm-corridor {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* лампы */
+.mm-lamp-a { animation: mm-flick-a 6.5s infinite; }
+.mm-lamp-b { animation: mm-flick-b 9s infinite; }
+.mm-lamp-dead { opacity: .1; animation: mm-spark 11s infinite; }
+
+@keyframes mm-flick-a {
+  0%, 100% { opacity: 1; }
+  30% { opacity: 1; }
+  31% { opacity: .35; }
+  32% { opacity: .95; }
+  33% { opacity: .2; }
+  35% { opacity: 1; }
+  72% { opacity: .85; }
+}
+
+@keyframes mm-flick-b {
+  0%, 100% { opacity: .8; }
+  50% { opacity: .95; }
+  61% { opacity: .95; }
+  62% { opacity: .3; }
+  64% { opacity: .9; }
+}
+
+@keyframes mm-spark {
+  0%, 88%, 100% { opacity: .08; }
+  89% { opacity: .9; }
+  90% { opacity: .1; }
+  92% { opacity: .6; }
+  93% { opacity: .08; }
+}
+
+.mm-under { animation: mm-breathe 4.5s ease-in-out infinite; }
+.mm-ajar { animation: mm-flick-b 7s infinite; }
+
+@keyframes mm-breathe {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+/* туман */
+.mm-fog {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 40%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(150, 140, 125, .16), transparent 68%);
+}
+
+.mm-fog-a {
+  top: 36%;
+  animation: mm-drift 42s ease-in-out infinite alternate;
+}
+
+.mm-fog-b {
+  top: 54%;
+  height: 34%;
+  opacity: .8;
+  animation: mm-drift 58s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes mm-drift {
+  from { transform: translateX(-9%); }
+  to { transform: translateX(9%); }
+}
+
+/* пылинки */
+.mm-dust {
+  position: absolute;
+  bottom: -2%;
+  border-radius: 50%;
+  background: rgba(224, 198, 143, .55);
+  box-shadow: 0 0 6px rgba(224, 198, 143, .35);
+  opacity: 0;
+  animation-name: mm-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes mm-float {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: .75; }
+  85% { opacity: .5; }
+  100% { transform: translate(var(--drift, 0), -105vh); opacity: 0; }
+}
+
+/* ----- слои поверх ----- */
+
+.mm-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, transparent 20%, rgba(0, 0, 0, .78) 100%),
+    linear-gradient(0deg, rgba(0, 0, 0, .92), transparent 46%),
+    linear-gradient(180deg, rgba(0, 0, 0, .75), transparent 30%);
+}
+
+.mm-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .5;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px);
+}
+
+.mm-scan::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22%;
+  top: -22%;
+  background: linear-gradient(180deg, transparent, rgba(160, 175, 190, .07), transparent);
+  animation: mm-sweep 9s linear infinite;
+}
+
+@keyframes mm-sweep {
+  from { transform: translateY(0); }
+  to { transform: translateY(560%); }
+}
+
+/* редкое «проседание» света всего кадра */
+.mm-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  animation: mm-dip 13s infinite;
+}
+
+@keyframes mm-dip {
+  0%, 61%, 66%, 100% { opacity: 0; }
+  62% { opacity: .55; }
+  63% { opacity: .05; }
+  64% { opacity: .45; }
+}
+
+/* рамка камеры */
+.mm-hud {
+  position: absolute;
+  z-index: 2;
+  inset: max(12px, env(safe-area-inset-top)) 16px auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  color: rgba(214, 205, 190, .72);
+  font: 500 10px 'Manrope', sans-serif;
+  letter-spacing: 2px;
+}
+
+.mm-hud::before,
+.mm-hud::after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(214, 205, 190, .4);
+}
+
+.mm-hud::before { left: 0; border-right: 0; border-bottom: 0; }
+.mm-hud::after { right: 0; border-left: 0; border-bottom: 0; }
+
+.mm-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mm-rec i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b0453c;
+  box-shadow: 0 0 8px #b0453c;
+  animation: mm-rec 1.6s steps(2) infinite;
+}
+
+@keyframes mm-rec {
+  50% { opacity: .15; }
+}
+
+.mm-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----- содержимое ----- */
+
+.mm-content {
+  position: relative;
+  z-index: 3;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    calc(max(12px, env(safe-area-inset-top)) + 44px)
+    24px
+    max(18px, env(safe-area-inset-bottom));
+}
+
+.mm-head {
+  text-align: center;
+  animation: mm-glitch 10s infinite;
+}
+
+.mm-crest {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(185, 154, 101, .55);
+  border-radius: 50%;
+  color: var(--brass);
+  font: 500 24px/1 'Cormorant Garamond', serif;
+  box-shadow: 0 0 26px rgba(185, 154, 101, .12);
+  animation: mm-fade 1.8s .3s ease both;
+}
+
+.mm-kicker {
+  margin: 0 0 14px;
+  color: var(--brass);
+  font-size: 8px;
+  letter-spacing: 3px;
+  animation: mm-fade 1.6s .7s ease both;
+}
+
+.mm-title {
+  margin: 0;
+  font: 500 clamp(40px, 11.5vw, 62px)/.98 'Cormorant Garamond', serif;
+  text-transform: uppercase;
+  text-shadow: 0 5px 30px #000;
+}
+
+.mm-title span {
+  display: block;
+}
+
+.mm-l1 {
+  animation: mm-title-in 1.9s 1s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.mm-l2 {
+  margin-top: .12em;
+  color: var(--brass-hi);
+  font-size: .68em;
+  font-weight: 400;
+  animation: mm-title-in 1.9s 1.5s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@keyframes mm-title-in {
+  from { opacity: 0; transform: translateY(14px); letter-spacing: .32em; filter: blur(9px); }
+  to { opacity: 1; transform: none; letter-spacing: 1px; filter: blur(0); }
+}
+
+@keyframes mm-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mm-sub {
+  margin: 18px 0 0;
+  color: #aaa094;
+  font: italic 16px 'Cormorant Garamond', serif;
+  animation: mm-fade 1.8s 2.1s ease both;
+}
+
+/* короткие сбои изображения раз в десять секунд */
+@keyframes mm-glitch {
+  0%, 91%, 100% { transform: none; filter: none; }
+  92% { transform: translateX(-3px); filter: drop-shadow(2px 0 rgba(154, 64, 58, .8)) drop-shadow(-2px 0 rgba(109, 127, 143, .8)); }
+  93% { transform: translateX(4px) skewX(-2deg); }
+  94% { transform: translateX(-1px); filter: drop-shadow(-2px 0 rgba(154, 64, 58, .7)); }
+  95% { transform: none; filter: none; }
+}
+
+/* ----- кнопки ----- */
+
+.mm-menu {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mm-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mm-btn {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(185, 154, 101, .3);
+  background: linear-gradient(180deg, rgba(42, 33, 24, .78), rgba(16, 12, 9, .86));
+  color: #d8c9ae;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  text-align: left;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+  animation: mm-btn-in 1s var(--d, 2.4s) cubic-bezier(.2, .7, .2, 1) both;
+  transition: transform .15s, border-color .2s, box-shadow .25s;
+}
+
+@keyframes mm-btn-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+.mm-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 32%, rgba(224, 198, 143, .24) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform .8s ease;
+}
+
+.mm-btn:active::before {
+  transform: translateX(130%);
+}
+
+.mm-btn:active {
+  transform: scale(.98);
+  border-color: var(--brass-hi);
+  box-shadow: 0 0 22px rgba(224, 198, 143, .28);
+}
+
+.mm-btn:focus-visible {
+  outline: 2px solid var(--brass-hi);
+  outline-offset: 2px;
+}
+
+.mm-ico {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid rgba(185, 154, 101, .32);
+  border-radius: 50%;
+  color: var(--brass-hi);
+}
+
+.mm-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.2;
+}
+
+.mm-label small {
+  color: rgba(243, 232, 214, .62);
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.mm-btn.main {
+  min-height: 64px;
+  border-color: #a8854f;
+  background: linear-gradient(110deg, #7a5538, #4a3027);
+  color: #f6ebd8;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.mm-btn.main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 233, 190, .18) 50%, transparent 62%);
+  transform: translateX(-130%);
+  animation: mm-shine 6s 4s ease-in-out infinite;
+}
+
+@keyframes mm-shine {
+  0% { transform: translateX(-130%); }
+  22%, 100% { transform: translateX(130%); }
+}
+
+.mm-foot {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  color: #6e6558;
+  font-size: 8px;
+  letter-spacing: 2px;
+  animation: mm-fade 1.5s 3.2s ease both;
+}
+
+/* ----- уход из меню ----- */
+
+.mm-leaving .mm-scene {
+  transform: scale(1.35);
+  opacity: 0;
+  transition: transform .65s ease-in, opacity .65s ease-in;
+}
+
+.mm-leaving .mm-content,
+.mm-leaving .mm-hud {
+  opacity: 0;
+  transition: opacity .35s ease-in;
+}
+
+.mm-leaving {
+  pointer-events: none;
+}
+
+/* ----- «Об игре» ----- */
+
+.mm-modal {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, .72);
+  backdrop-filter: blur(6px);
+  animation: mm-fade .3s ease both;
+}
+
+.mm-sheet {
+  width: 100%;
+  max-height: 86%;
+  overflow-y: auto;
+  padding: 22px 22px max(28px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(185, 154, 101, .4);
+  background: #15110e;
+  box-shadow: 0 -16px 50px rgba(0, 0, 0, .6);
+  animation: mm-sheet-in .4s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@keyframes mm-sheet-in {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.mm-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mm-sheet h2 {
+  margin: 0;
+  font: 500 32px 'Cormorant Garamond', serif;
+  color: #e6d9c8;
+}
+
+.mm-x {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(185, 154, 101, .3);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--brass-hi);
+}
+
+.mm-sheet h3 {
+  margin: 22px 0 6px;
+  color: var(--brass);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.mm-sheet p {
+  margin: 0;
+  color: #b4a894;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.mm-sheet .mm-story {
+  margin-top: 14px;
+  color: #d3c3a4;
+  font: italic 18px/1.5 'Cormorant Garamond', serif;
+}
+
+.mm-sheet .mm-version {
+  margin-top: 24px;
+  color: #6e6558;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+@media (max-height: 700px) {
+  .mm-crest { display: none; }
+  .mm-sub { margin-top: 12px; }
+  .mm-btn { min-height: 48px; }
+  .mm-btn.main { min-height: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm *,
+  .mm *::before,
+  .mm *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .mm-dust {
+    display: none;
+  }
+}
