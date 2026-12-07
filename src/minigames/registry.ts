@@ -23,6 +23,10 @@ import ShiftingNumbers from './ShiftingNumbers'
 import DiaryReorder from './DiaryReorder'
 import MirrorDouble from './MirrorDouble'
 import ClockSet from './ClockSet'
+import SecurityMonitors from './SecurityMonitors'
+import LogOrder from './LogOrder'
+import PhotoEnhance from './PhotoEnhance'
+import DipSwitches from './DipSwitches'
 
 /**
  * Игровые сцены по slug задания. Если slug здесь нет, App показывает
@@ -57,5 +61,10 @@ export const miniGameScenes: Record<string, ComponentType<MiniGameProps>> = {
   'inspect-shifting-numbers': ShiftingNumbers,
   'rebuild-yesterdays-entry': DiaryReorder,
   'identify-the-double': MirrorDouble,
-  'unlock-tomorrows-room': ClockSet
+  'unlock-tomorrows-room': ClockSet,
+  // этаж 7
+  'inspect-observation-monitors': SecurityMonitors,
+  'reconstruct-night-shift': LogOrder,
+  'identify-the-observer': PhotoEnhance,
+  'disable-observation-system': DipSwitches
 }
