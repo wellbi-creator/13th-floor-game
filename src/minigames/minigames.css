@@ -2085,3 +2085,301 @@
   margin: 0;
   padding: 0 4px;
 }
+
+/* =====================  ЭТАЖ 7  ===================== */
+
+/* ----- мониторы ----- */
+
+.mg-monitors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+
+.mg-monitor {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #2a2e32;
+  outline: 1px solid #4a525a;
+  background: #060808;
+  color: #a8c0b0;
+  text-align: left;
+}
+
+.mg-monitor.sel {
+  outline: 2px solid #e0c68f;
+  outline-offset: 3px;
+  box-shadow: 0 0 16px rgba(224, 198, 143, .4);
+}
+
+.mg-cam-view {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0f1612, #060a08);
+}
+
+.mg-cam-lines {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, transparent 49%, rgba(120, 150, 130, .35) 49.5% 50.5%, transparent 51%) 0 0 / 50% 100%,
+    linear-gradient(225deg, transparent 49%, rgba(120, 150, 130, .35) 49.5% 50.5%, transparent 51%) 100% 0 / 50% 100%,
+    linear-gradient(180deg, transparent 40%, rgba(120, 150, 130, .12) 40% 60%, transparent 60%);
+  background-repeat: no-repeat;
+}
+
+.mg-monitor.v1 .mg-cam-lines { filter: hue-rotate(15deg) brightness(.8); }
+.mg-monitor.v2 .mg-cam-lines { transform: scaleX(-1); }
+.mg-monitor.v3 .mg-cam-lines { filter: brightness(.6); }
+
+.mg-cam-walker {
+  position: absolute;
+  bottom: 18%;
+  left: 10%;
+  width: 7%;
+  height: 34%;
+  border-radius: 40% 40% 10% 10%;
+  background: rgba(10, 14, 12, .9);
+  box-shadow: 0 0 6px rgba(160, 200, 170, .25);
+  animation: mg-walk 7s ease-in-out infinite alternate;
+}
+
+.mg-monitor.v1 .mg-cam-walker { animation-duration: 5s; left: 60%; }
+.mg-monitor.v2 .mg-cam-walker { animation-duration: 9s; animation-delay: -3s; }
+.mg-monitor.v3 .mg-cam-walker { animation-duration: 11s; animation-delay: -6s; }
+
+@keyframes mg-walk {
+  from { transform: translateX(0); }
+  to { transform: translateX(520%); }
+}
+
+.mg-cam-noise {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 3px);
+  animation: mg-cam-flick 3s steps(3) infinite;
+}
+
+@keyframes mg-cam-flick {
+  0%, 100% { opacity: .8; }
+  50% { opacity: 1; }
+}
+
+.mg-cam-name {
+  display: block;
+  padding: 4px 6px 0;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.mg-cam-time {
+  display: block;
+  padding: 0 6px 5px;
+  color: #d6e8d8;
+  font: 600 13px 'Manrope', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+/* ----- журнал охраны ----- */
+
+.mg-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+
+.mg-logrow {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 8px;
+}
+
+.mg-logtime {
+  min-height: 56px;
+  border: 1px solid #3a4046;
+  background: #0b0e0d;
+  color: #6f8a78;
+  font: 600 16px 'Manrope', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-logtime.open {
+  color: #c4d2a4;
+  text-shadow: 0 0 8px rgba(125, 151, 87, .45);
+}
+
+.mg-logtext {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid rgba(185, 154, 101, .22);
+  background: rgba(255, 255, 255, .025);
+  color: #d3c7b7;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.mg-logtext.picked {
+  border-color: #b18b58;
+  background: rgba(139, 101, 58, .17);
+  color: #f1dfbf;
+}
+
+.mg-logbadge {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(185, 154, 101, .35);
+  color: #b99a65;
+  font-size: 10px;
+}
+
+/* ----- фото из архива ----- */
+
+.mg-snapshot {
+  position: relative;
+  margin: 10px 0 4px;
+  overflow: hidden;
+  border: 6px solid #d8cdb3;
+  outline: 1px solid #6a5a40;
+  background: #1b1612;
+}
+
+.mg-snapshot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: filter .15s;
+}
+
+.mg-snapshot .mg-snapdetail {
+  position: absolute;
+  inset: 0;
+  filter: none;
+  pointer-events: none;
+}
+
+.mg-snapstamp {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  color: rgba(214, 205, 190, .55);
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+/* ----- терминал и тумблеры ----- */
+
+.mg-terminal {
+  margin: 0 0 10px;
+  padding: 12px 12px 6px;
+  border: 1px solid #1f3a28;
+  background: #040806;
+  color: #7fbf8f;
+  font: 500 11px/1.65 'Courier New', monospace;
+  box-shadow: inset 0 0 22px rgba(0, 40, 20, .5);
+}
+
+.mg-terminal p {
+  margin: 0 0 6px;
+}
+
+.mg-term-title {
+  color: #a4e0b0;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.mg-terminal .dim { color: #4f7a5a; }
+.mg-terminal .ok { color: #c4f0c8; text-shadow: 0 0 8px rgba(130, 220, 150, .6); }
+.mg-terminal .bad { color: #e3a9a0; }
+
+.mg-dips {
+  margin: 4px 0;
+  padding: 10px 14px;
+  border: 1px solid #3a4046;
+  background: linear-gradient(180deg, #23272b, #14171a);
+}
+
+.mg-dip-head,
+.mg-dip-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 46px;
+  gap: 8px;
+  align-items: center;
+}
+
+.mg-dip-head {
+  padding-bottom: 4px;
+  color: #8a96a0;
+  font-size: 9px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.mg-dip-row {
+  padding: 3px 0;
+}
+
+.mg-dip {
+  position: relative;
+  height: 54px;
+  padding: 0;
+  border: 2px solid #050607;
+  border-radius: 4px;
+  background: #07090a;
+  touch-action: manipulation;
+}
+
+.mg-dip i {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #8a9096, #4a5056);
+  transition: bottom .15s;
+}
+
+.mg-dip.on i {
+  bottom: 24px;
+  background: linear-gradient(180deg, #e0c68f, #9a7b48);
+}
+
+.mg-dip-read {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border: 1px solid #1f3a28;
+  background: #040806;
+  color: #a4e0b0;
+  font: 700 22px 'Courier New', monospace;
+}
+
+.mg-dip-read.bad {
+  color: #e3a9a0;
+  border-color: #6a2a26;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-cam-walker,
+  .mg-cam-noise {
+    animation: none !important;
+  }
+
+  .mg-dip i {
+    transition: none !important;
+  }
+}
