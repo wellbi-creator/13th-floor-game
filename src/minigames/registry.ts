@@ -27,6 +27,10 @@ import SecurityMonitors from './SecurityMonitors'
 import LogOrder from './LogOrder'
 import PhotoEnhance from './PhotoEnhance'
 import DipSwitches from './DipSwitches'
+import RosterCards from './RosterCards'
+import NightScrub from './NightScrub'
+import CableTrace from './CableTrace'
+import SafeKnob from './SafeKnob'
 
 /**
  * Игровые сцены по slug задания. Если slug здесь нет, App показывает
@@ -66,5 +70,10 @@ export const miniGameScenes: Record<string, ComponentType<MiniGameProps>> = {
   'inspect-observation-monitors': SecurityMonitors,
   'reconstruct-night-shift': LogOrder,
   'identify-the-observer': PhotoEnhance,
-  'disable-observation-system': DipSwitches
+  'disable-observation-system': DipSwitches,
+  // этаж 8
+  'inspect-staff-roster': RosterCards,
+  'reconstruct-night-round': NightScrub,
+  'trace-service-elevator': CableTrace,
+  'open-staff-locker': SafeKnob
 }
