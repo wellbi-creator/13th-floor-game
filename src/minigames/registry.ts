@@ -31,6 +31,10 @@ import RosterCards from './RosterCards'
 import NightScrub from './NightScrub'
 import CableTrace from './CableTrace'
 import SafeKnob from './SafeKnob'
+import PencilRubbing from './PencilRubbing'
+import HoldListen from './HoldListen'
+import PlasterChip from './PlasterChip'
+import KnockWall from './KnockWall'
 
 /**
  * Игровые сцены по slug задания. Если slug здесь нет, App показывает
@@ -75,5 +79,10 @@ export const miniGameScenes: Record<string, ComponentType<MiniGameProps>> = {
   'inspect-staff-roster': RosterCards,
   'reconstruct-night-round': NightScrub,
   'trace-service-elevator': CableTrace,
-  'open-staff-locker': SafeKnob
+  'open-staff-locker': SafeKnob,
+  // этаж 9
+  'identify-erased-guest': PencilRubbing,
+  'trace-wall-voices': HoldListen,
+  'decode-hidden-message': PlasterChip,
+  'answer-the-keeper': KnockWall
 }
